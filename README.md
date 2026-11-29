@@ -240,4 +240,20 @@ v1.3.1 起会明确告诉你三件事之一：应用没装、命令失败、或�
 
 v1.3.4 起下载完成会校验本地文件确实存在且非空：普通 `adb pull` 失败时，若勾了「Root 浏览」会再用 `su -c cat` 兜底把二进制流拉回来；仍失败会弹窗报错并显示 adb 输出，不会再假装下载成功。保存文件名里的 Windows 非法字符（`<>:"/\|?*`）会自动替换为下划线。
 
+## 鸣谢
+
+本工具箱对接与推荐的功能均来自以下优秀的开源项目，在此一并致谢：
+
+- [microG GmsCore](https://github.com/microg/GmsCore) — 开源 Google 服务框架替代方案
+- [GsfProxy](https://github.com/microg/android_packages_apps_GsfProxy) — microG 的 GSF（Google Services Framework）代理
+- [FakeGApps](https://github.com/whew-inc/FakeGApps) — 签名伪装（signature spoofing）Magisk 模块
+- [Magisk](https://github.com/topjohnwu/Magisk) — Android Root 与模块框架
+- [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext) — Zygisk 实现底座
+- [LSPosed](https://github.com/LSPosed/LSPosed)（[Vector 分支](https://github.com/JingMatrix/LSPosed)）— Xposed 模块框架
+- [Aurora Store](https://auroraoss.com/downloads/) — 可匿名访问 Google Play 的开源应用商店
+- [F-Droid](https://f-droid.org/) — 开源 Android 应用仓库
+- [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) — 工具箱依赖的 `adb` 命令行工具
+
+Root 方案参考了酷安 [@米粉钉子户1999](https://www.coolapk.com/feed/68039703) 的 system.vhd 教程；界面思路参考了 WSA 工具箱。打包使用 [PyInstaller](https://www.pyinstaller.org/) 将 Python 源码打成单文件 exe。
+
 powered by Doubao
