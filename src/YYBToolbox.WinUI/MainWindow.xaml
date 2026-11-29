@@ -41,6 +41,7 @@
                 <NavigationViewItem Content="诊断" Tag="diag" />
                 <NavigationViewItem Content="MicroG" Tag="microg" />
                 <NavigationViewItem Content="Root / Magisk" Tag="root" />
+                <NavigationViewItem Content="镜像 Root 修补" Tag="rootpatch" />
             </NavigationView.MenuItems>
             <Frame x:Name="ContentFrame" />
         </NavigationView>

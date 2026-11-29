@@ -35,6 +35,7 @@ public sealed partial class MainWindow : Window
         ["diag"] = typeof(DiagPage),
         ["microg"] = typeof(MicrogPage),
         ["root"] = typeof(RootPage),
+        ["rootpatch"] = typeof(RootPatchPage),
     };
 
     public MainWindow()

@@ -1,9 +1,9 @@
 ; 安卓引擎工具箱 WinUI 版 —— Inno Setup 安装包脚本
 ; 编译：ISCC.exe YYBToolbox.iss
-; 产物：dist\YYBToolbox_Setup_1.3.4.3.exe
+; 产物：dist\YYBToolbox_Setup_1.4.0.exe
 
 #define MyAppName "安卓引擎工具箱"
-#define MyAppVersion "1.3.4.3"
+#define MyAppVersion "1.4.0"
 #define MyAppPublisher "YYB Toolbox"
 #define MyAppExeName "YYBToolbox.WinUI.exe"
 #define PublishDir "..\src\YYBToolbox.WinUI\bin\Release\net9.0-windows10.0.19041.0\win-x64\publish"
@@ -36,9 +36,9 @@ Name: "chinesesimp"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
 Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加图标："
 
 [Files]
-; 自包含发布目录整体打包；排除运行期生成的配置/日志/截图/缓存/随包下载的 adb
+; 自包含发布目录整体打包；排除运行期生成的配置/日志/截图/缓存/随包下载的 adb；保留内置 tools\root
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs; \
-    Excludes: "config.json,startup.log,screenshots\*,cache\*,tools\*"
+    Excludes: "config.json,startup.log,screenshots\*,cache\*,tools\platform-tools\*"
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"

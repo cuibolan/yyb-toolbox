@@ -19,7 +19,7 @@
 ├─ .gitignore
 ├─ installer/
 │  ├─ YYBToolbox.iss             # Inno Setup 安装包脚本
-│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.3.4.3.exe
+│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.4.0.exe
 └─ src/YYBToolbox.WinUI/
    ├─ YYBToolbox.WinUI.csproj   # 工程文件（自包含、unpackaged、x64）
    ├─ app.manifest
@@ -33,6 +33,7 @@
    │  ├─ GithubReleaseService.cs# GitHub Release 解析、asset 挑选与带进度缓存下载
    │  ├─ AppState.cs            # 全局单例状态、连接流程与诊断日志（startup.log）
    │  ├─ LsposedStatusService.cs# 只读解析 LSPosed 配置库，核对模块启用与系统框架作用域
+   │  ├─ RootPatchService.cs    # 离线镜像 Root 修补流水线（qemu-img 转格式 + dd 抽/写 boot）
    │  ├─ AdbError.cs
    │  └─ DialogHelper.cs
    └─ Pages/                     # 10 个导航页面
@@ -45,7 +46,8 @@
       ├─ SettingsPage.xaml       # 连接配置与显示 / 系统设置
       ├─ DiagPage.xaml           # 诊断与检查更新
       ├─ MicrogPage.xaml         # MicroG 检测与一键安装
-      └─ RootPage.xaml           # Root / Magisk 状态检测与模块管理
+      ├─ RootPage.xaml           # Root / Magisk 状态检测与模块管理
+      └─ RootPatchPage.xaml      # 离线镜像 Root 修补（提取 boot / Magisk 修补 / 写回新 VHD）
 ```
 
 ## 环境要求
@@ -83,9 +85,9 @@ dotnet publish -c Release -r win-x64
 & "D:\Program Files\Inno Setup 7\ISCC.exe" installer\YYBToolbox.iss
 ```
 
-产物：`installer\dist\YYBToolbox_Setup_1.3.4.3.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
+产物：`installer\dist\YYBToolbox_Setup_1.4.0.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
 创建开始菜单 / 桌面快捷方式、带卸载入口；打包时排除运行期生成的 `config.json`、日志、截图、
-缓存和随包下载的 adb 工具目录。
+缓存和随包下载的 adb 工具目录；内置 `tools\root\` 下的 dd 与 QEMU 安装器随包分发。
 
 ## 当前已移植的功能
 
@@ -107,6 +109,8 @@ dotnet publish -c Release -r win-x64
   （Release 解析、缓存下载、签名冲突备份卸载、安装后授权与电池白名单、GsfProxy 比对、FakeGApps 安装）、本地 APK 安装、跳转 MicroG 设置 / LSPosed。
 - **Root**：su / Magisk / Zygisk / SELinux / 模块数量检测；模块列表、启用 / 禁用 / 删除、刷入模块 zip、
   zip 内 manager.apk 提取安装；打开 Magisk、挂载 /system 读写、SELinux 状态、清理模块 remove 标记。
+- **离线镜像 Root 修补**：自动检测引擎 `system.vhd`，用内置 dd 按固定扇区抽出 boot.img，在 Magisk 里
+  修补后写回并转回新 VHD；内置 QEMU 安装器可一键安装 qemu-img；页面内置分步教程与操作日志。
 
 ## MicroG 说明
 

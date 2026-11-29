@@ -1,0 +1,78 @@
+<UserControl
+    x:Class="YYBToolbox.WinUI.Pages.RootPatchPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Grid Padding="24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="离线镜像 Root 修补" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" />
+            <TextBlock Foreground="#98a2b3" VerticalAlignment="Center" Text="从引擎 system.vhd 提取 boot，Magisk 修补后写回生成新镜像" />
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="#171c24" CornerRadius="12" Padding="20">
+            <StackPanel Spacing="6">
+                <TextBlock Text="操作教程" FontWeight="SemiBold" Foreground="#e6e9ef" />
+                <TextBlock Foreground="#98a2b3" TextWrapping="Wrap" LineHeight="20">
+                    1. 完全退出应用宝（托盘也退出），确认 Androws* 进程已结束；先备份原 system.vhd。&#10;
+                    2. 在下方选择引擎 system.vhd（或 system.img），点「提取 boot.img」。&#10;
+                    3. 在引擎里打开 Magisk → 安装 → 选择并修补一个文件，挑选导出的 boot.img，得到修补后的镜像。&#10;
+                    4. 回到本页点「选择修补包并写回」，选中 Magisk 产物，工具会写回镜像并生成新的 system.vhd。&#10;
+                    5. 用生成的 system.vhd 替换原镜像，重启引擎即带 Magisk。版本不对或操作失败请还原备份。
+                </TextBlock>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Spacing="2">
+                <TextBlock Foreground="#98a2b3" FontSize="12" Text="内置 dd" />
+                <TextBlock x:Name="DdStatus" Foreground="#e6e9ef" Text="—" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Foreground="#98a2b3" FontSize="12" Text="QEMU / qemu-img" />
+                <TextBlock x:Name="QemuStatus" Foreground="#e6e9ef" Text="—" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="2">
+                <TextBlock Foreground="#98a2b3" FontSize="12" Text="QEMU 安装器" />
+                <TextBlock x:Name="InstallerStatus" Foreground="#e6e9ef" Text="—" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Foreground="#98a2b3" Text="镜像文件" Width="72" />
+            <TextBox x:Name="ImageBox" HorizontalAlignment="Stretch" PlaceholderText="system.vhd / system.img 路径" />
+            <Button Click="OnDetectClicked" Content="自动检测" />
+            <Button Click="OnBrowseImageClicked" Content="浏览…" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <TextBlock Foreground="#98a2b3" Text="工作目录" Width="72" />
+            <TextBox x:Name="WorkDirBox" HorizontalAlignment="Stretch" />
+            <Button Click="OnOpenWorkDirClicked" Content="打开目录" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8">
+            <Button Click="OnExtractClicked" Content="1. 提取 boot.img" />
+            <Button Click="OnWriteBackClicked" Content="2. 选择修补包并写回" />
+            <Button Click="OnInstallQemuClicked" Content="安装 QEMU" />
+        </StackPanel>
+
+        <TextBox x:Name="LogBox" Grid.Row="6" IsReadOnly="True" TextWrapping="Wrap"
+                 AcceptsReturn="True" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 Background="#0c1015" Foreground="#e6e9ef" />
+    </Grid>
+</UserControl>
