@@ -1,3 +1,5 @@
+using System.IO;
+using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using YYBToolbox.WinUI.Pages;
@@ -8,6 +10,21 @@ namespace YYBToolbox.WinUI;
 public sealed partial class MainWindow : Window
 {
     private const string ShellVersion = "1.3.4.0";
+
+    private const uint WM_SETICON = 0x0080;
+    private const int ICON_SMALL = 0;
+    private const int ICON_BIG = 1;
+    private const uint IMAGE_ICON = 1;
+    private const uint LR_LOADFROMFILE = 0x0010;
+    private const uint LR_DEFAULTSIZE = 0x0040;
+    private const uint LR_SHARED = 0x1000;
+
+    [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
+    private static extern IntPtr LoadImage(IntPtr hInst, string name, uint type, int cx, int cy, uint fuFlags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr SendMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
     private readonly Dictionary<string, Type> _pages = new()
     {
         ["home"] = typeof(HomePage),
@@ -27,6 +44,7 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1280, 820));
         AppState.Current.WindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        ApplyWindowIcon();
         VersionBadge.Text = $"v{ShellVersion}";
         StatusBar.Text = "就绪";
 
@@ -34,6 +52,19 @@ public sealed partial class MainWindow : Window
             DispatcherQueue.TryEnqueue(() => StatusBar.Text = text);
 
         NavView.Loaded += (s, e) => NavView.SelectedItem = NavView.MenuItems.First();
+    }
+
+    // WinUI 3 解包窗口不会自动套用 exe 图标，手动从 app.ico 加载大小图标并设置到 HWND。
+    private void ApplyWindowIcon()
+    {
+        var icoPath = Path.Combine(AppContext.BaseDirectory, "app.ico");
+        if (!File.Exists(icoPath)) return;
+
+        var small = LoadImage(IntPtr.Zero, icoPath, IMAGE_ICON, 16, 16, LR_LOADFROMFILE | LR_DEFAULTSIZE | LR_SHARED);
+        var big = LoadImage(IntPtr.Zero, icoPath, IMAGE_ICON, 32, 32, LR_LOADFROMFILE | LR_DEFAULTSIZE | LR_SHARED);
+        var hwnd = AppState.Current.WindowHandle;
+        if (small != IntPtr.Zero) SendMessage(hwnd, WM_SETICON, (IntPtr)ICON_SMALL, small);
+        if (big != IntPtr.Zero) SendMessage(hwnd, WM_SETICON, (IntPtr)ICON_BIG, big);
     }
 
     private void OnNavSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
