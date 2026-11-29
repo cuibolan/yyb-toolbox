@@ -130,3 +130,19 @@ MicroG **只提供谷歌服务框架**（GmsCore / GsfProxy / FakeGApps 等）�
 | 技术 | Python 标准库 + tkinter + adb | C# / WinUI 3 + adb |
 | 仓库 | 已发布到 GitHub `cuibolan/yyb-toolbox` | 位于 `win-ui` 分支根目录 |
 | 构建 | PyInstaller 打包 exe | `dotnet publish` 自包含发布 |
+
+## 鸣谢
+
+本工具箱对接与推荐的功能均来自以下优秀的开源项目，在此一并致谢：
+
+- [microG GmsCore](https://github.com/microg/GmsCore) — 开源 Google 服务框架替代方案
+- [GsfProxy](https://github.com/microg/android_packages_apps_GsfProxy) — microG 的 GSF（Google Services Framework）代理
+- [FakeGApps](https://github.com/whew-inc/FakeGApps) — 签名伪装（signature spoofing）Magisk 模块
+- [Magisk](https://github.com/topjohnwu/Magisk) — Android Root 与模块框架
+- [Zygisk Next](https://github.com/Dr-TSNG/ZygiskNext) — Zygisk 实现底座
+- [LSPosed](https://github.com/LSPosed/LSPosed)（[Vector 分支](https://github.com/JingMatrix/LSPosed)）— Xposed 模块框架
+- [Aurora Store](https://auroraoss.com/downloads/) — 可匿名访问 Google Play 的开源应用商店
+- [F-Droid](https://f-droid.org/) — 开源 Android 应用仓库
+- [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) — 工具箱依赖的 `adb` 命令行工具
+
+开发与打包使用 [.NET 9](https://dotnet.microsoft.com/)、[Windows App SDK](https://github.com/microsoft/WindowsAppSDK) 与 [Inno Setup](https://jrsoftware.org/isinfo.php)。
