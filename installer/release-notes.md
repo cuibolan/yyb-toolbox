@@ -1,19 +1,14 @@
-## 安卓引擎工具箱 WinUI 版 1.3.4.1（Alpha 预览）
+## 安卓引擎工具箱 WinUI 版 1.3.4.2（Alpha 预览）
 
 基于 C# / WinUI 3 对原 Python tkinter 工具箱的全量重写，本 Release 提供 x64 自包含安装包。
 
 ### 安装
-- 下载 `YYBToolbox_Setup_1.3.4.1.exe`，按向导安装即可；应用已自包含 Windows App SDK 运行时，无需单独安装 WinApp Runtime。
+- 下载 `YYBToolbox_Setup_1.3.4.2.exe`，按向导安装即可；应用已自包含 Windows App SDK 运行时，无需单独安装 WinApp Runtime。
 - 运行时仍需可用的 `adb.exe`（自动探测 PATH / 常见 platform-tools 路径，也可在「系统设置」里手动指定）。
 
-### 1.3.4.1 更新内容
-- 新增 MicroG 一键安装 / 修复：Release 解析与缓存下载、签名冲突备份卸载、安装后自动授权与电池白名单、GsfProxy 比对安装、FakeGApps 检测安装，组件状态实时检测。
-- 新增 Magisk 模块管理：模块列表、启用 / 禁用 / 删除、刷入模块 zip、zip 内 manager.apk 提取安装；附带打开 Magisk、挂载读写、SELinux 状态、清理模块标记等 root 工具。
-- 应用管理新增运行时权限管理：按包查看权限并允许 / 撤销。
-- 截图页新增 15 / 60 秒录屏并拉取 mp4。
-- 系统设置页补齐分辨率 / DPI / 旋转 / 动画缩放 / 保持唤醒、打开系统设置与开发者选项、查看已安装用户、当前 Activity、输入文本。
-- 诊断页新增检查更新：查询 GitHub 最新 Release 并版本对比，可一键打开发布页。
-- 应用 / 窗口 / 安装包统一复用自定义图标。
+### 1.3.4.2 更新内容
+- 修复 Magisk 模块列表读取为空的问题：root shell 命令行拼接时内层双引号未转义，导致模块扫描脚本被拆断、模块状态无法解析；现在可正常列出模块名称、版本、状态与描述。
+- 修复 MicroG 页「组件状态」两行标签与版本号叠在一起的显示问题（状态卡片 Grid 缺少行定义）。
 
 ### 已包含功能
 - 首页设备信息（型号、Android/SDK、ABI、分辨率/DPI、存储、内存、电池、运行时间、SELinux、Root/Magisk、序列号）

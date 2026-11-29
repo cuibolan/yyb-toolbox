@@ -19,7 +19,7 @@
 ├─ .gitignore
 ├─ installer/
 │  ├─ YYBToolbox.iss             # Inno Setup 安装包脚本
-│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.3.4.1.exe
+│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.3.4.2.exe
 └─ src/YYBToolbox.WinUI/
    ├─ YYBToolbox.WinUI.csproj   # 工程文件（自包含、unpackaged、x64）
    ├─ app.manifest
@@ -82,7 +82,7 @@ dotnet publish -c Release -r win-x64
 & "D:\Program Files\Inno Setup 7\ISCC.exe" installer\YYBToolbox.iss
 ```
 
-产物：`installer\dist\YYBToolbox_Setup_1.3.4.1.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
+产物：`installer\dist\YYBToolbox_Setup_1.3.4.2.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
 创建开始菜单 / 桌面快捷方式、带卸载入口；打包时排除运行期生成的 `config.json`、日志、截图、
 缓存和随包下载的 adb 工具目录。
 

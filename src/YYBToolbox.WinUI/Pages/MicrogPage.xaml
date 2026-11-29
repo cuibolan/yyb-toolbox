@@ -19,6 +19,10 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
                         <TextBlock Foreground="#98a2b3" FontSize="12" Text="microG Services" />
                         <TextBlock x:Name="GmsStatus" Foreground="#e6e9ef" Text="检测中…" />

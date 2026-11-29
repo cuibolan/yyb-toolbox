@@ -21,7 +21,7 @@
     <LangVersion>latest</LangVersion>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>1.3.4.1</Version>
+    <Version>1.3.4.2</Version>
     <Company>YYB Toolbox</Company>
     <Product>安卓引擎工具箱 WinUI 外壳</Product>
   </PropertyGroup>

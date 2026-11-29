@@ -121,7 +121,13 @@ public class AdbClient
 
     private static string ArgumentListToString(IEnumerable<string> args)
     {
-        static string Quote(string a) => a.Contains(' ') ? $"\"{a}\"" : a;
+        static string Quote(string a)
+        {
+            // Windows 命令行：整体加双引号时，内层双引号必须转义为 \"，
+            // 否则 root shell 脚本里的 echo "MOD|$d" 等内层引号会把命令拆坏。
+            var escaped = a.Replace("\"", "\\\"");
+            return a.Contains(' ') ? $"\"{escaped}\"" : escaped;
+        }
         return string.Join(" ", args.Select(Quote));
     }
 
@@ -477,7 +483,7 @@ public class AdbClient
         ModuleInfo? cur = null;
         foreach (var raw in outText.Split('\n'))
         {
-            var line = raw;
+            var line = raw.Trim().TrimEnd('\r');
             if (line.StartsWith("MOD|"))
             {
                 if (cur != null) mods.Add(cur);
