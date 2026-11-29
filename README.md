@@ -7,7 +7,7 @@
 
 > **非官方工具声明**：本项目是第三方开源工具，与腾讯公司及其关联方无任何关系，未获其授权或认可。文中出现的「应用宝」「Androws」仅用于说明本工具所调试的对象，相关商标归其权利人所有。请通过腾讯官网获取正版应用宝电脑版。
 
-> **另一版本（WinUI 3 重写）**：本仓库 `win-ui` 分支提供基于 C# / WinUI 3 的全量重写版本（当前 Alpha 预览），源码与安装包说明见 [win-ui 分支根目录](https://github.com/cuibolan/yyb-toolbox/tree/win-ui)；本 `main` 分支仍为下面的 Python / tkinter 原版。
+> **另一版本（WinUI 3 重写）**：本仓库 `win-ui` 分支提供基于 C# / WinUI 3 的全量重写版本（1.4.0 正式版），源码与安装包说明见 [win-ui 分支根目录](https://github.com/cuibolan/yyb-toolbox/tree/win-ui)；本 `main` 分支仍为下面的 Python / tkinter 原版。
 
 ![界面预览](docs/preview.jpg)
 
@@ -16,7 +16,7 @@
 ## 快速开始
 
 1. 打开「腾讯应用宝电脑版」，随便启动一个应用/游戏，等 Android 引擎起来（约 10~30 秒）。
-2. 双击 `YYBToolbox.exe`（单文件，免安装、无需 Python）。也可以双击 `启动工具箱.bat`。
+2. 解压发布包后双击 `YYBToolbox.exe`（免安装、无需 Python；`tools\root\` 与 exe 保持同级）。也可以双击 `启动工具箱.bat`。
 3. 工具箱会自动寻找 `adb.exe`，然后自动连接 `127.0.0.1:5555`。
 4. 顶部显示「已连接」即可开始使用。
 
@@ -52,7 +52,7 @@
 | 首页 | 引擎/系统/Root/存储状态卡片，设备信息，操作记录，快捷入口 |
 | 应用管理 | APK 批量安装、启动、停止、清除数据、卸载、禁用/启用、导出 APK、权限授予/撤销、应用详情 |
 | MicroG | **一键安装/修复 microG Services + Companion + GsfProxy**：自动下载最新版、签名冲突时备份并卸载旧 GMS、安装、授权、电池白名单、检测 FakeGApps/LSPosed 签名伪装 |
-| Root / Magisk | Root 状态、Magisk 版本、Zygisk/LSPosed 检测、模块列表、安装/启用/禁用/删除模块、Root Shell、`/system` 读写挂载、SELinux |
+| Root / Magisk | Root 状态、Magisk 版本、Zygisk/LSPosed 检测、模块列表、安装/启用/禁用/删除模块、Root Shell、`/system` 读写挂载、SELinux；**离线镜像 Root 修补**：内置 dd 与 QEMU 安装器，提取 boot、Magisk 修补后写回新 VHD |
 | 终端 | 设备内 Shell，支持以 `su` 执行、快捷命令、历史输出 |
 | 日志 | 实时 Logcat，按级别/关键字/Tag 过滤，暂停、保存 |
 | 文件 | 浏览 `/sdcard` 等目录（支持 Root 浏览）、上传/下载（下载后校验本地文件存在且非空，Root 模式下用 `su cat` 兜底拉取系统目录文件）、新建/删除 |
@@ -150,13 +150,13 @@ E:\Program Files\Tencent\Androws\Image\5.10.7900.2936\system.vhd   （约 1.7 GB
 
 1. **完全退出应用宝**（含托盘图标），确认 `Androws*` 进程已结束；工具箱「诊断与维护 → 结束引擎进程」可一键结束。
 2. **备份 `system.vhd`**：复制一份改名 `system.vhd.bak`，失败可原样还原。
-3. 用作者提供的 `qemu dd` 工具从 `system.vhd` 中提取 boot。
+3. 用工具箱内置的 dd / QEMU 工具从 `system.vhd` 中提取 boot（Root / Magisk 页 →「离线镜像修补」）。
 4. 在应用宝里打开 Magisk →「安装」→「选择并修补一个文件」，修补刚提取的 boot。
-5. 修补产物重命名为 `2.boot_a`，用作者的「应用宝root.bat」生成新的 `system.vhd`。
+5. 回到「离线镜像修补」选择修补产物，工具自动写回并生成新的 `system.vhd`。
 6. 关闭应用宝与后台，把新 `system.vhd` 覆盖回原路径，重新启动应用宝。
 
-工具箱里的对应入口：**Root / Magisk 页 →「未 Root？刷入方案」**，以及 **诊断与维护 →
-「打开 system.vhd 目录」**，可直接跳到当前版本镜像所在文件夹（会自动挑选最新版本目录）。
+工具箱里的对应入口：**Root / Magisk 页 →「离线镜像修补」**（提取 / 修补 / 写回全流程）与
+**「未 Root？刷入方案」**（教程说明），以及 **诊断与维护 →「打开 system.vhd 目录」**，可直接跳到当前版本镜像所在文件夹（会自动挑选最新版本目录）。内置的 `tools\root\dd.exe` 与 QEMU 安装器随发布包一起分发；首次做镜像修补时按需运行内置安装器装好 qemu-img。
 
 风险提示：只替换 `system.vhd`，不要动 `data.vhd` 等其他镜像；版本号必须与应用宝当前版本对应；
 替换前务必保留备份，开不了机就还原。替换成功后引擎自带 Magisk，本工具箱会自动识别为已 Root。
@@ -167,21 +167,22 @@ E:\Program Files\Tencent\Androws\Image\5.10.7900.2936\system.vhd   （约 1.7 GB
 
 ## 免 Python 运行 / 自行打包
 
-发布版就是根目录的 `YYBToolbox.exe`（约 12 MB，单文件，双击即用）。第一次启动会慢
-1~3 秒（自解压），之后正常。运行时在 exe 同级生成 `cache/`、`screenshots/`、`config.json`，
-把 exe 单独拷贝到别的文件夹也一样能用。
+发布包为一个压缩包：`YYBToolbox.exe`（约 12 MB，单文件，双击即用）外加随包的 `tools\root\`
+（内置 dd 与 QEMU 安装器，供离线镜像 Root 修补使用）。解压后保持 exe 与 `tools\` 同级即可。
+第一次启动会慢 1~3 秒（自解压），之后正常。运行时在 exe 同级生成 `cache/`、`screenshots/`、`config.json`。
 
-要自己重新打包（改过源码后），在 `构建` 目录执行：
+要自己重新打包（改过源码后），在 `构建` 目录用**带完整 Tk/tcl 的 CPython**（python.org 官方安装包；
+精简版 / embeddable / 部分沙箱运行时不含 `_tkinter`，打出来的 exe 会报 `No module named 'tkinter'`）执行：
 
 ```bat
 py -m pip install pyinstaller
 py -m PyInstaller --noconfirm --clean --onefile --noconsole ^
-  --name "YYBToolbox" --icon "app.ico" --add-data "app.ico;." ^
-  --version-file "version_info.txt" .\yyb_toolbox.py
+  --name YYBToolbox --icon app.ico --add-data "app.ico;." ^
+  --version-file version_info.txt yyb_toolbox.py
 ```
 
-生成的 exe 在 `构建\dist\`，复制到上一级目录即可。源码里已处理 `sys.frozen`，打包后
-配置与缓存目录会落在 exe 旁边，不会跑到临时解压目录。
+生成的 exe 在 `构建\dist\`；把 `tools\root\`（`dd.exe`、`qemu-w64-setup.exe`）放到 exe 同级的
+`tools\root\` 下随包分发。源码里已处理 `sys.frozen`，打包后配置与缓存目录会落在 exe 旁边，不会跑到临时解压目录。
 
 ## 命令行
 
@@ -201,7 +202,7 @@ python yyb_toolbox.py --selftest
 ├─ config.json             # 自动生成：adb 路径、设备地址、窗口尺寸、安装选项
 ├─ cache/                  # 下载的 microG / FakeGApps APK、GMS 备份
 ├─ screenshots/            # 截图与录屏输出
-├─ tools/                  # 自动安装 adb 时的 platform-tools（未安装则不存在）
+├─ tools/                  # platform-tools（adb，自动安装）+ root/（内置 dd、QEMU 安装器）
 └─ 构建/                    # 源码与打包素材
    ├─ yyb_toolbox.py       # 主程序（单文件，无第三方依赖）
    ├─ app.ico              # 图标

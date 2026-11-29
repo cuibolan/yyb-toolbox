@@ -69,7 +69,7 @@ GSF_API = "https://api.github.com/repos/microg/android_packages_apps_GsfProxy/re
 FAKEGAPPS_API = "https://api.github.com/repos/whew-inc/FakeGApps/releases/latest"
 PLATFORM_TOOLS_URL = "https://dl.google.com/android/repository/platform-tools-latest-windows.zip"
 
-APP_VERSION = "1.3.4.0"
+APP_VERSION = "1.4.0"
 RELEASES_API = "https://api.github.com/repos/cuibolan/yyb-toolbox/releases/latest"
 RELEASES_PAGE = "https://github.com/cuibolan/yyb-toolbox/releases/latest"
 
@@ -192,6 +192,103 @@ def find_engine_image_dirs() -> list[Path]:
             dirs.sort(key=lambda d: d.name, reverse=True)
             return dirs
     return []
+
+
+# --------------------------------------------------------------------------- #
+# 离线镜像 Root 修补（内置 dd + QEMU 安装器，对应原「腾讯应用宝root.bat」流程）
+# --------------------------------------------------------------------------- #
+
+SECTOR_SIZE = 512
+PART_START = 137216
+PART_SIZE = 81920
+ROOT_TOOLS_DIR = APP_DIR / "tools" / "root"
+BUNDLED_DD = ROOT_TOOLS_DIR / "dd.exe"
+BUNDLED_QEMU_INSTALLER = ROOT_TOOLS_DIR / "qemu-w64-setup.exe"
+
+
+def find_qemu_img() -> Path | None:
+    """在已安装的 QEMU 目录里查找 qemu-img.exe；未安装返回 None。"""
+    for base in ("C:", "D:", "E:", "F:"):
+        for pf in ("Program Files", "Program Files (x86)"):
+            exe = Path(rf"{base}\{pf}\qemu\qemu-img.exe")
+            if exe.is_file():
+                return exe
+    return None
+
+
+def _run_root_tool(exe: str | Path, args: list[str], log, timeout: int = 600) -> None:
+    proc = subprocess.Popen(
+        [str(exe), *args],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace",
+        creationflags=CREATE_NO_WINDOW, bufsize=1,
+    )
+    assert proc.stdout is not None
+    for line in proc.stdout:
+        if line.strip():
+            log(line.rstrip())
+    proc.wait(timeout=timeout)
+    if proc.returncode != 0:
+        raise RuntimeError(f"{Path(exe).name} 退出码 {proc.returncode}")
+
+
+def root_patch_prepare(image_file: Path, work_dir: Path, log) -> Path:
+    """VHD/IMG → RAW，dd 抽出 boot.img。"""
+    work_dir.mkdir(parents=True, exist_ok=True)
+    working_img = work_dir / "system.img"
+    boot = work_dir / "boot.img"
+    qemu = find_qemu_img()
+    if not qemu:
+        raise RuntimeError("未检测到 qemu-img（QEMU 未安装），请先运行内置 QEMU 安装器。")
+    if not BUNDLED_DD.is_file():
+        raise RuntimeError("未找到内置 dd 工具（tools\\root\\dd.exe）。")
+
+    if image_file.suffix.lower() == ".img":
+        log(f"源文件为 IMG，直接作为工作镜像：{image_file}")
+        shutil.copy2(image_file, working_img)
+    else:
+        log("将 VHD 转换为 RAW IMG …")
+        _run_root_tool(qemu, ["convert", "-p", "-f", "vpc", "-O", "raw",
+                              str(image_file), str(working_img)], log)
+
+    log("用 dd 抽取 boot 分区 …")
+    _run_root_tool(BUNDLED_DD, [
+        f"if={working_img}", f"of={boot}",
+        f"bs={SECTOR_SIZE}", f"skip={PART_START}", f"count={PART_SIZE}",
+    ], log)
+    log(f"boot.img 已导出：{boot}")
+    return boot
+
+
+def root_patch_writeback(patched: Path, work_dir: Path, log) -> Path:
+    """dd 写回修补后的 boot，RAW 再转回 VHD。"""
+    working_img = work_dir / "system.img"
+    patched_work = work_dir / "2.boot_a.img"
+    final_vhd = work_dir / "system.vhd"
+    qemu = find_qemu_img()
+    if not qemu:
+        raise RuntimeError("未检测到 qemu-img（QEMU 未安装），请先安装 QEMU。")
+    if not BUNDLED_DD.is_file():
+        raise RuntimeError("未找到内置 dd 工具（tools\\root\\dd.exe）。")
+    if not working_img.is_file():
+        raise RuntimeError("工作镜像 system.img 不存在，请先执行「提取 boot」。")
+    if not patched.is_file():
+        raise RuntimeError("找不到 Magisk 修补后的文件。")
+
+    log("复制修补包为 2.boot_a.img …")
+    shutil.copy2(patched, patched_work)
+
+    log("用 dd 写回 boot 分区（notrunc）…")
+    _run_root_tool(BUNDLED_DD, [
+        f"if={patched_work}", f"of={working_img}",
+        f"bs={SECTOR_SIZE}", f"seek={PART_START}", "conv=notrunc",
+    ], log)
+
+    log("将 RAW IMG 转换回 VHD …")
+    _run_root_tool(qemu, ["convert", "-p", "-f", "raw", "-O", "vpc",
+                          str(working_img), str(final_vhd)], log)
+    log(f"完成：{final_vhd}（{final_vhd.stat().st_size} 字节）")
+    return final_vhd
 
 
 # --------------------------------------------------------------------------- #
@@ -1228,7 +1325,8 @@ class ToolboxApp:
 原教程链接（可复制到浏览器打开）：
 """ + self.ROOT_GUIDE_URL + """
 
-工具箱能帮你做的：定位并打开 system.vhd 目录、结束引擎进程、验证替换后是否 Root 成功。
+工具箱能帮你做的：Root 页「离线镜像修补」可内置 dd / QEMU 直接提取 boot、写回生成新 VHD；
+也可定位并打开 system.vhd 目录、结束引擎进程、验证替换后是否 Root 成功。
 """
         txt.insert("1.0", guide)
         txt.configure(state="disabled")
@@ -1264,6 +1362,161 @@ class ToolboxApp:
                 self.diag_write(f"引擎镜像目录：{target}")
         except Exception as e:
             messagebox.showwarning("打开失败", str(e), parent=self.root)
+
+    def show_root_patch(self):
+        top = tk.Toplevel(self.root)
+        top.title("离线镜像 Root 修补")
+        top.geometry("780x640")
+        top.configure(bg=BG)
+        top.transient(self.root)
+
+        state = {"busy": False}
+
+        def log_write(text):
+            top.after(0, lambda: (patch_log.insert("end", text.rstrip() + "\n"),
+                                  patch_log.see("end")))
+
+        def refresh_status():
+            dd = "已内置" if BUNDLED_DD.is_file() else "未找到"
+            qemu = "已安装" if find_qemu_img() else "未安装"
+            inst = "已内置" if BUNDLED_QEMU_INSTALLER.is_file() else "未内置"
+            dd_lbl.config(text=f"内置 dd：{dd}")
+            qm_lbl.config(text=f"QEMU / qemu-img：{qemu}")
+            ins_lbl.config(text=f"QEMU 安装器：{inst}")
+
+        guide = ("1. 完全退出应用宝（托盘也退出），确认 Androws* 进程结束；先备份原 system.vhd。\n"
+                 "2. 选择引擎 system.vhd（或 system.img），点「提取 boot.img」。\n"
+                 "3. 在引擎 Magisk → 安装 → 选择并修补一个文件，修补导出的 boot.img。\n"
+                 "4. 回到本页点「选择修补包并写回」，选中 Magisk 产物，生成新的 system.vhd。\n"
+                 "5. 用新镜像替换原 system.vhd，重启引擎即带 Magisk；失败请还原备份。")
+        tk.Label(top, text=guide, bg=BG, fg=MUTED, font=FONT_SM, justify="left",
+                 wraplength=740).pack(anchor="w", padx=12, pady=(12, 6))
+
+        row1 = tk.Frame(top, bg=BG)
+        row1.pack(fill="x", padx=12)
+        tk.Label(row1, text="镜像文件", bg=BG, fg=MUTED, width=8).pack(side="left")
+        img_var = tk.StringVar()
+        tk.Entry(row1, textvariable=img_var, bg="#0c1015", fg=TEXT, relief="flat").pack(
+            side="left", fill="x", expand=True)
+
+        def detect():
+            dirs = find_engine_image_dirs()
+            if dirs:
+                img_var.set(str(dirs[0] / "system.vhd"))
+                self.set_status(f"已检测到引擎镜像：{dirs[0]}")
+            else:
+                messagebox.showinfo("未检测到", "未自动找到 system.vhd，可手动浏览选择。", parent=top)
+
+        def browse():
+            f = filedialog.askopenfilename(parent=top, title="选择镜像",
+                                           filetypes=[("镜像文件", "*.vhd *.img"), ("所有文件", "*.*")])
+            if f:
+                img_var.set(f)
+
+        self.button(row1, "自动检测", detect, "primary").pack(side="left", padx=(8, 0))
+        self.button(row1, "浏览…", browse).pack(side="left", padx=8)
+
+        row2 = tk.Frame(top, bg=BG)
+        row2.pack(fill="x", padx=12, pady=(8, 0))
+        tk.Label(row2, text="工作目录", bg=BG, fg=MUTED, width=8).pack(side="left")
+        work_var = tk.StringVar(value=str(APP_DIR / "work" / "rootpatch"))
+        tk.Entry(row2, textvariable=work_var, bg="#0c1015", fg=TEXT, relief="flat").pack(
+            side="left", fill="x", expand=True)
+
+        def open_work():
+            d = work_var.get().strip()
+            if d:
+                os.makedirs(d, exist_ok=True)
+                os.startfile(d)
+
+        self.button(row2, "打开目录", open_work).pack(side="left", padx=(8, 0))
+
+        st = tk.Frame(top, bg=BG)
+        st.pack(fill="x", padx=12, pady=(8, 0))
+        dd_lbl = tk.Label(st, bg=BG, fg=TEXT, font=FONT_SM)
+        qm_lbl = tk.Label(st, bg=BG, fg=TEXT, font=FONT_SM)
+        ins_lbl = tk.Label(st, bg=BG, fg=TEXT, font=FONT_SM)
+        dd_lbl.pack(side="left", padx=(0, 24))
+        qm_lbl.pack(side="left", padx=(0, 24))
+        ins_lbl.pack(side="left")
+
+        btns = tk.Frame(top, bg=BG)
+        btns.pack(fill="x", padx=12, pady=(10, 0))
+
+        def run_worker(fn, done):
+            if state["busy"]:
+                return
+            state["busy"] = True
+
+            def worker():
+                try:
+                    res = fn()
+                    top.after(0, lambda: done(res, None))
+                except Exception as e:  # noqa: BLE001
+                    top.after(0, lambda: done(None, e))
+                finally:
+                    state["busy"] = False
+
+            threading.Thread(target=worker, daemon=True).start()
+
+        def extract(_=None):
+            image = img_var.get().strip()
+            wd = Path(work_var.get().strip())
+            if not image or not Path(image).is_file():
+                messagebox.showinfo("提示", "请先选择存在的 system.vhd / system.img。", parent=top)
+                return
+
+            def fn():
+                return root_patch_prepare(Path(image), wd, log_write)
+
+            def done(res, err):
+                refresh_status()
+                if err:
+                    messagebox.showwarning("提取失败", str(err), parent=top)
+                else:
+                    messagebox.showinfo("提取完成", f"已导出 boot.img：\n{res}\n\n请在 Magisk 中修补它。", parent=top)
+
+            run_worker(fn, done)
+
+        def writeback(_=None):
+            wd = Path(work_var.get().strip())
+            f = filedialog.askopenfilename(parent=top, title="选择 Magisk 修补包",
+                                           filetypes=[("镜像", "*.img"), ("APK", "*.apk"), ("所有文件", "*.*")])
+            if not f:
+                return
+
+            def fn():
+                return root_patch_writeback(Path(f), wd, log_write)
+
+            def done(res, err):
+                refresh_status()
+                if err:
+                    messagebox.showwarning("写回失败", str(err), parent=top)
+                else:
+                    messagebox.showinfo("写回完成", f"生成的新镜像：\n{res}\n\n关闭引擎后用它替换原 system.vhd。", parent=top)
+
+            run_worker(fn, done)
+
+        def install_qemu(_=None):
+            if not BUNDLED_QEMU_INSTALLER.is_file():
+                messagebox.showinfo("未内置", "安装器不在 tools\\root 目录。", parent=top)
+                return
+            try:
+                os.startfile(str(BUNDLED_QEMU_INSTALLER))
+                self.set_status("已启动 QEMU 安装器，安装完成后回到本页重试")
+            except Exception as e:
+                messagebox.showwarning("启动失败", str(e), parent=top)
+
+        self.button(btns, "1. 提取 boot.img", extract, "primary").pack(side="left")
+        self.button(btns, "2. 选择修补包并写回", writeback, "success").pack(side="left", padx=8)
+        self.button(btns, "安装 QEMU", install_qemu).pack(side="left")
+
+        patch_log = scrolledtext.ScrolledText(top, bg="#0c1015", fg=TEXT, font=MONO,
+                                              relief="flat", wrap="word")
+        patch_log.pack(fill="both", expand=True, padx=12, pady=(10, 12))
+
+        refresh_status()
+        detect()
 
     # ======================================================================
     # 应用管理
@@ -2113,6 +2366,7 @@ class ToolboxApp:
         self.button(r2, "清理 Magisk 模块标记", self.remove_module_flags).pack(side="left", padx=8)
         self.button(r2, "Zygisk 说明", self.show_zygisk_help).pack(side="left")
         self.button(r2, "未 Root？刷入方案", self.show_root_guide, "success").pack(side="left", padx=8)
+        self.button(r2, "离线镜像修补", self.show_root_patch, "primary").pack(side="left", padx=8)
         self.button(r2, "装模块自带 APK", self.install_bundled_apk).pack(side="left")
 
         mods_card, mods_inner = self.card(page, "Magisk 模块")
