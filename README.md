@@ -146,3 +146,5 @@ MicroG **只提供谷歌服务框架**（GmsCore / GsfProxy / FakeGApps 等）�
 - [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) — 工具箱依赖的 `adb` 命令行工具
 
 开发与打包使用 [.NET 9](https://dotnet.microsoft.com/)、[Windows App SDK](https://github.com/microsoft/WindowsAppSDK) 与 [Inno Setup](https://jrsoftware.org/isinfo.php)。
+
+powered by Doubao
