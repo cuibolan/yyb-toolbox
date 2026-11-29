@@ -254,7 +254,7 @@ public class AdbClient
         {
             try
             {
-                var data = ExecOut(new[] { "shell", "su", "-c", $"cat '{remote.Replace("'", "'\\''")}'" }, timeout);
+                var data = ExecOut(new[] { "su", "-c", $"cat '{remote.Replace("'", "'\\''")}'" }, timeout);
                 if (data.Length > 0)
                 {
                     File.WriteAllBytes(localPath, data);
@@ -354,13 +354,21 @@ public class AdbClient
             var resolve = Shell($"cmd package resolve-activity --brief {ShellQuote(pkg)}", timeout: 30);
             foreach (var line in resolve.Split('\n'))
             {
-                var l = line.Trim();
-                if (l.Contains('/') && !l.Contains("No activity")) { comp = l; break; }
+                var l = line.Trim().TrimEnd('\r');
+                if (l.Contains("No activity")) continue;
+                // 部分 Android 版本 resolve-activity --brief 会带
+                // "priority=0 preferredOrder=0 match=0x..." 前缀，只取最后一个含 '/' 的组件名
+                foreach (var tok in l.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    if (tok.Contains('/')) { comp = tok; break; }
+                }
+                if (!string.IsNullOrEmpty(comp)) break;
             }
         }
 
         var attempts = new List<string>();
         if (!string.IsNullOrEmpty(comp)) attempts.Add($"am start -n {comp}");
+        attempts.Add($"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p {ShellQuote(pkg)}");
         attempts.Add($"monkey -p {ShellQuote(pkg)} -c android.intent.category.LAUNCHER 1");
 
         var last = "";
@@ -553,8 +561,19 @@ public class AdbClient
 
     public string ListUsers() => Shell("pm list users", timeout: 40);
 
-    public string CurrentActivity() =>
-        Shell("dumpsys activity activities | grep -m3 mResumedActivity", timeout: 40);
+    public string CurrentActivity()
+    {
+        // 部分 AOSP 引擎用 topResumedActivity / ResumedActivity 而不是 mResumedActivity；
+        // grep 无匹配返回退出码 1，末尾 || true 避免被当成命令失败。
+        var outText = Shell("dumpsys activity activities | grep -E 'topResumedActivity|ResumedActivity:' -m3 || true", timeout: 40);
+        foreach (var raw in outText.Split('\n'))
+        {
+            var l = raw.Trim().TrimEnd('\r');
+            var m = Regex.Match(l, @"[^\s{}]+/[^\s{}]+");
+            if (m.Success) return m.Value;
+        }
+        return outText.Trim();
+    }
 
     public void InputText(string text) =>
         Shell($"input text \"{text.Replace(" ", "%s")}\"", timeout: 30);

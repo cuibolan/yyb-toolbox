@@ -56,7 +56,8 @@ public sealed partial class MicrogPage : UserControl
 
         AppState.Current.SetStatus("正在检查 MicroG 相关包…");
         Dictionary<string, string> res;
-        bool spoof;
+        bool permGranted;
+        LsposedModuleStatus? lsp;
         try
         {
             res = await Task.Run(() =>
@@ -75,7 +76,9 @@ public sealed partial class MicrogPage : UserControl
                 }
                 return d;
             });
-            spoof = await Task.Run(() => adb.SpoofGranted());
+            permGranted = await Task.Run(() => adb.SpoofGranted());
+            lsp = await Task.Run(() =>
+                LsposedStatusService.Check(adb, "inc.whew.android.fakegapps"));
         }
         catch (Exception ex)
         {
@@ -83,13 +86,39 @@ public sealed partial class MicrogPage : UserControl
             return;
         }
 
-        SetLabel(GmsStatus, res.GetValueOrDefault("gms"), spoof && !string.IsNullOrEmpty(res.GetValueOrDefault("gms")));
+        var fakeVer = res.GetValueOrDefault("fakegapps");
+        var lspVer = res.GetValueOrDefault("lsposed");
+        SetLabel(GmsStatus, res.GetValueOrDefault("gms"), permGranted && !string.IsNullOrEmpty(res.GetValueOrDefault("gms")));
         SetLabel(VendingStatus, res.GetValueOrDefault("vending"));
         SetLabel(GsfStatus, res.GetValueOrDefault("gsf"));
-        SetLabel(FakeStatus, res.GetValueOrDefault("fakegapps"));
-        SetLabel(LsposedStatus, res.GetValueOrDefault("lsposed"));
-        SpoofStatus.Text = spoof ? "已授权" : "未授权";
+        SetLabel(FakeStatus, fakeVer);
+        SetLabel(LsposedStatus, lspVer);
+        // 签名伪装口径：优先 dumpsys 权限授权；其次读取 LSPosed 配置库精确判定模块是否启用、
+        // 是否作用到系统框架；库不可读（无 root / 非该方案）时才回退到“两个包都在装”的启发式。
+        SpoofStatus.Text = DescribeSpoof(permGranted, fakeVer, lspVer, lsp);
         AppState.Current.SetStatus("MicroG 状态检测完成");
+    }
+
+    private static string DescribeSpoof(bool permGranted, string? fakeVer, string? lspVer, LsposedModuleStatus? lsp)
+    {
+        if (permGranted) return "已授权";
+        fakeVer ??= "";
+        lspVer ??= "";
+
+        if (lsp != null)
+        {
+            if (!lsp.Found)
+                return string.IsNullOrEmpty(fakeVer) || string.IsNullOrEmpty(lspVer)
+                    ? "未授权" : "FakeGApps 已安装（LSPosed 未登记）";
+            if (!lsp.Enabled) return "FakeGApps 模块已禁用";
+            if (!lsp.ScopedSystem) return "模块已启用 · 未作用到系统框架";
+            return "FakeGApps 已启用 · 系统框架";
+        }
+
+        // 启发式兜底：权限行读不到、LSPosed 库也无法解析时，仅按两个包都在装提示。
+        return !string.IsNullOrEmpty(fakeVer) && !string.IsNullOrEmpty(lspVer)
+            ? "FakeGApps 已安装（状态未确认）"
+            : "未授权";
     }
 
     private static void SetLabel(TextBlock label, string? ver, bool extra = false)

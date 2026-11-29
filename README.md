@@ -6,7 +6,7 @@
 ## 技术栈
 
 - C# / WinUI 3（Windows App SDK 2.7.0），深色中文界面，unpackaged（解包）桌面应用。
-- 后端不依赖第三方 NuGet：除 WinAppSDK 外只用 .NET 标准库，通过 `Process` 调用外部 `adb.exe`。
+- 后端通过 `Process` 调用外部 `adb.exe`；除 WinAppSDK 外仅引入 `Microsoft.Data.Sqlite`（SQLitePCLRaw/e_sqlite3），用于只读解析 LSPosed 配置库以精确判定模块启用与作用域，其余只用 .NET 标准库。
 - 自包含（self-contained）发布：Windows App SDK 运行时二进制随输出目录带走，不依赖本机安装的
   Windows App Runtime MSIX 框架包 / DDLM（本机 DDLM 未注册，框架依赖方式会报 `0x80670016`）。
 - 目标框架 `net9.0-windows10.0.19041.0`，x64。
@@ -19,7 +19,7 @@
 ├─ .gitignore
 ├─ installer/
 │  ├─ YYBToolbox.iss             # Inno Setup 安装包脚本
-│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.3.4.2.exe
+│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.3.4.3.exe
 └─ src/YYBToolbox.WinUI/
    ├─ YYBToolbox.WinUI.csproj   # 工程文件（自包含、unpackaged、x64）
    ├─ app.manifest
@@ -32,6 +32,7 @@
    │  ├─ ConfigService.cs       # 配置读写（adb 路径、serial 等）
    │  ├─ GithubReleaseService.cs# GitHub Release 解析、asset 挑选与带进度缓存下载
    │  ├─ AppState.cs            # 全局单例状态、连接流程与诊断日志（startup.log）
+   │  ├─ LsposedStatusService.cs# 只读解析 LSPosed 配置库，核对模块启用与系统框架作用域
    │  ├─ AdbError.cs
    │  └─ DialogHelper.cs
    └─ Pages/                     # 10 个导航页面
@@ -82,7 +83,7 @@ dotnet publish -c Release -r win-x64
 & "D:\Program Files\Inno Setup 7\ISCC.exe" installer\YYBToolbox.iss
 ```
 
-产物：`installer\dist\YYBToolbox_Setup_1.3.4.2.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
+产物：`installer\dist\YYBToolbox_Setup_1.3.4.3.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
 创建开始菜单 / 桌面快捷方式、带卸载入口；打包时排除运行期生成的 `config.json`、日志、截图、
 缓存和随包下载的 adb 工具目录。
 
@@ -101,7 +102,8 @@ dotnet publish -c Release -r win-x64
 - **系统设置**：adb.exe 路径、设备序列号（serial）；分辨率 / DPI 应用与重置、屏幕旋转、动画缩放、保持唤醒、
   打开系统设置与开发者选项、查看已安装用户、当前 Activity、输入文本。
 - **诊断**：adb 探测、设备列表、当前状态、SELinux、Root 检测；检查 GitHub 最新 Release 并版本对比，一键打开发布页。
-- **MicroG**：检测 GmsCore / Companion / GsfProxy / FakeGApps / LSPosed 与签名伪装授权；一键安装 / 修复
+- **MicroG**：检测 GmsCore / Companion / GsfProxy / FakeGApps / LSPosed 与签名伪装授权；签名伪装先看
+  `FAKE_PACKAGE_SIGNATURE` 授权行，再 Root 拉取 LSPosed 配置库只读核对模块是否启用、是否作用到系统框架，读不到库时回退到包安装启发式；一键安装 / 修复
   （Release 解析、缓存下载、签名冲突备份卸载、安装后授权与电池白名单、GsfProxy 比对、FakeGApps 安装）、本地 APK 安装、跳转 MicroG 设置 / LSPosed。
 - **Root**：su / Magisk / Zygisk / SELinux / 模块数量检测；模块列表、启用 / 禁用 / 删除、刷入模块 zip、
   zip 内 manager.apk 提取安装；打开 Magisk、挂载 /system 读写、SELinux 状态、清理模块 remove 标记。
