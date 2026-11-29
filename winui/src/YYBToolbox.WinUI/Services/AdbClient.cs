@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using System.Text.RegularExpressions;
 using YYBToolbox.WinUI.Models;
 
 namespace YYBToolbox.WinUI.Services;
@@ -384,7 +385,181 @@ public class AdbClient
         return "";
     }
 
-    public void InstallApk(string apk) => Run(new[] { "install", "-r", apk }, timeout: 300);
+    public void InstallApk(string apk) => InstallApk(apk, downgrade: true, grant: true);
+
+    public string InstallApk(string apk, bool downgrade = true, bool grant = true, int timeout = 600)
+    {
+        var args = new List<string> { "install", "-r" };
+        if (downgrade) args.Add("-d");
+        if (grant) args.Add("-g");
+        args.Add(apk);
+        return Run(args, timeout: timeout);
+    }
+
+    // ------------------------------------------------------------ 应用权限
+    private static readonly Regex PermRegex = new(
+        @"\s+(android\.permission\.[A-Z_0-9]+): granted=(true|false)", RegexOptions.Compiled);
+
+    public List<RuntimePermission> ListRuntimePermissions(string pkg)
+    {
+        var outText = Shell($"dumpsys package {ShellQuote(pkg)}", timeout: 40);
+        var perms = new List<RuntimePermission>();
+        var inRuntime = false;
+        foreach (var raw in outText.Split('\n'))
+        {
+            var line = raw;
+            if (line.Contains("runtime permissions:")) { inRuntime = true; continue; }
+            if (!inRuntime) continue;
+            if (line.Trim().Length > 0 && !line.StartsWith("      ")) break;
+            var m = PermRegex.Match(line);
+            if (m.Success)
+                perms.Add(new RuntimePermission { Permission = m.Groups[1].Value, Granted = m.Groups[2].Value == "true" });
+        }
+        return perms;
+    }
+
+    public void GrantPermission(string pkg, string perm) =>
+        Shell($"pm grant {ShellQuote(pkg)} {ShellQuote(perm)}", timeout: 40);
+
+    public void RevokePermission(string pkg, string perm) =>
+        Shell($"pm revoke {ShellQuote(pkg)} {ShellQuote(perm)}", timeout: 40);
+
+    // ------------------------------------------------------------ MicroG 辅助
+    public static string ParseVersionName(string? text)
+    {
+        foreach (var line in (text ?? "").Split('\n'))
+            if (line.Contains("versionName="))
+                return line.Split("versionName=", 2)[1].Trim().Split(' ')[0];
+        return "";
+    }
+
+    public string PackageVersionName(string pkg)
+    {
+        try
+        {
+            var outText = Shell($"dumpsys package {ShellQuote(pkg)} | grep versionName", timeout: 30);
+            return ParseVersionName(outText);
+        }
+        catch { return ""; }
+    }
+
+    public bool SpoofGranted()
+    {
+        try
+        {
+            var outText = Shell(
+                "dumpsys package com.google.android.gms | grep -i 'FAKE_PACKAGE_SIGNATURE: granted'", timeout: 30);
+            return outText.Contains("granted");
+        }
+        catch { return false; }
+    }
+
+    public void AddBatteryWhitelist(params string[] pkgs)
+    {
+        foreach (var pkg in pkgs)
+        {
+            try { Shell($"dumpsys deviceidle whitelist +{pkg}", timeout: 20); } catch { }
+            try { Shell($"cmd appops set {pkg} RUN_ANY_IN_BACKGROUND allow", timeout: 20); } catch { }
+            try { Shell($"cmd appops set {pkg} WAKE_LOCK allow", timeout: 20); } catch { }
+        }
+    }
+
+    // ------------------------------------------------------------ Magisk 模块
+    public List<ModuleInfo> ListModules()
+    {
+        var outText = Shell(
+            "for d in /data/adb/modules/*/; do echo \"MOD|$d\"; cat \"$d/module.prop\" 2>/dev/null; " +
+            "if [ -f \"$d/disable\" ]; then echo \"STATE|disabled\"; " +
+            "elif [ -f \"$d/remove\" ]; then echo \"STATE|remove\"; else echo \"STATE|enabled\"; fi; done",
+            root: true, timeout: 60);
+
+        var mods = new List<ModuleInfo>();
+        ModuleInfo? cur = null;
+        foreach (var raw in outText.Split('\n'))
+        {
+            var line = raw;
+            if (line.StartsWith("MOD|"))
+            {
+                if (cur != null) mods.Add(cur);
+                var path = line[4..].Trim().TrimEnd('/');
+                cur = new ModuleInfo
+                {
+                    Path = path,
+                    Id = Path.GetFileName(path),
+                    Name = Path.GetFileName(path),
+                };
+            }
+            else if (line.StartsWith("STATE|") && cur != null)
+            {
+                var v = line.Split('|', 2)[1].Trim();
+                cur.State = v switch { "disabled" => "已禁用", "remove" => "待移除", "enabled" => "已启用", _ => v };
+            }
+            else if (cur != null && line.Contains('='))
+            {
+                var kv = line.Split('=', 2);
+                var k = kv[0].Trim();
+                var val = kv.Length > 1 ? kv[1].Trim() : "";
+                if (k == "name") cur.Name = val;
+                else if (k == "version") cur.Version = val;
+                else if (k == "description") cur.Desc = val.Length > 120 ? val[..120] : val;
+            }
+        }
+        if (cur != null) mods.Add(cur);
+        return mods.OrderBy(m => m.Id, StringComparer.OrdinalIgnoreCase).ToList();
+    }
+
+    public void EnableModule(ModuleInfo mod) =>
+        Shell($"rm -f {ShellQuote(mod.Path)}/disable {ShellQuote(mod.Path)}/remove", root: true, timeout: 30);
+
+    public void DisableModule(ModuleInfo mod) =>
+        Shell($"touch {ShellQuote(mod.Path)}/disable", root: true, timeout: 30);
+
+    public void DeleteModule(ModuleInfo mod) =>
+        Shell($"rm -rf {ShellQuote(mod.Path)}", root: true, timeout: 30);
+
+    public void InstallModuleZip(string remote) =>
+        Shell($"magisk --install-module {ShellQuote(remote)}", root: true, timeout: 300);
+
+    public void ClearRemoveFlags() =>
+        Shell("for d in /data/adb/modules/*/; do rm -f \"$d/remove\"; done", root: true, timeout: 30);
+
+    // ------------------------------------------------------------ 录屏 / 显示设置
+    public void RecordScreen(string remote, int seconds) =>
+        Shell($"screenrecord --time-limit {seconds} --bit-rate 8000000 {ShellQuote(remote)}", timeout: seconds + 30);
+
+    public void SetWmSize(string val) => Shell($"wm size {val}", timeout: 30);
+    public void SetWmDensity(string val) => Shell($"wm density {val}", timeout: 30);
+    public void ResetWmSize() => Shell("wm size reset", timeout: 30);
+    public void ResetWmDensity() => Shell("wm density reset", timeout: 30);
+
+    public void SetRotation(int deg) =>
+        Shell($"settings put system accelerometer_rotation 0; settings put system user_rotation {deg / 90}", timeout: 30);
+
+    public void SetAnimation(double scale) =>
+        Shell($"settings put global window_animation_scale {scale}; settings put global transition_animation_scale {scale}; settings put global animator_duration_scale {scale}", timeout: 30);
+
+    public void KeepAwake() => Shell("svc power stayon true", timeout: 30);
+
+    public void OpenAndroidSettings() => Shell("am start -a android.settings.SETTINGS", timeout: 30);
+
+    public void OpenDevOptions() =>
+        Shell("am start -n com.android.settings/.Settings$DevelopmentSettingsActivity", timeout: 30);
+
+    public string ListUsers() => Shell("pm list users", timeout: 40);
+
+    public string CurrentActivity() =>
+        Shell("dumpsys activity activities | grep -m3 mResumedActivity", timeout: 40);
+
+    public void InputText(string text) =>
+        Shell($"input text \"{text.Replace(" ", "%s")}\"", timeout: 30);
+
+    public void RemountRw()
+    {
+        foreach (var cmd in new[] { "mount -o rw,remount /", "mount -o rw,remount /system", "mount -o rw,remount -t erofs /system" })
+        {
+            try { Shell(cmd, root: true, timeout: 30); } catch { }
+        }
+    }
 
     // ------------------------------------------------------------ 截图 / 日志
     public byte[] Screenshot()

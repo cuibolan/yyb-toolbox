@@ -101,6 +101,87 @@ public sealed partial class AppsPage : UserControl
         await RefreshAsync();
     }
 
+    private async void OnPermissionClicked(object sender, RoutedEventArgs e)
+    {
+        if (Selected is not { } a) return;
+        var adb = AppState.Current.Adb;
+        AppState.Current.SetStatus("正在读取运行时权限…");
+        List<RuntimePermission> perms;
+        try
+        {
+            perms = await Task.Run(() => adb.ListRuntimePermissions(a.Package));
+        }
+        catch (Exception ex)
+        {
+            AppState.Current.SetStatus($"读取权限失败：{ex.Message}");
+            return;
+        }
+        if (perms.Count == 0)
+        {
+            await DialogHelper.InfoAsync(XamlRoot, "权限", "该应用没有可切换的运行时权限");
+            return;
+        }
+        await ShowPermissionDialog(a.Package, perms);
+    }
+
+    private async Task ShowPermissionDialog(string pkg, List<RuntimePermission> perms)
+    {
+        var combo = new ComboBox { MinWidth = 460, DisplayMemberPath = "Permission", ItemsSource = perms };
+        if (perms.Count > 0) combo.SelectedIndex = 0;
+        var state = new TextBlock();
+
+        void RefreshState()
+        {
+            var p = combo.SelectedItem as RuntimePermission;
+            state.Text = p == null ? "" : (p.Granted ? "已允许" : "已拒绝");
+        }
+        combo.SelectionChanged += (_, _) => RefreshState();
+        RefreshState();
+
+        async Task SetPerm(bool grant)
+        {
+            if (combo.SelectedItem is not RuntimePermission p) return;
+            try
+            {
+                await Task.Run(() =>
+                {
+                    if (grant) AppState.Current.Adb.GrantPermission(pkg, p.Permission);
+                    else AppState.Current.Adb.RevokePermission(pkg, p.Permission);
+                });
+                p.Granted = grant;
+                combo.ItemsSource = null;
+                combo.ItemsSource = perms;
+                combo.SelectedItem = p;
+                AppState.Current.SetStatus($"{(grant ? "授予" : "撤销")} {p.Permission}");
+            }
+            catch (Exception ex)
+            {
+                AppState.Current.SetStatus($"权限操作失败：{ex.Message}");
+            }
+        }
+
+        var allowBtn = new Button { Content = "允许选中", Margin = new Thickness(0, 0, 8, 0) };
+        allowBtn.Click += async (_, _) => await SetPerm(true);
+        var revokeBtn = new Button { Content = "撤销选中" };
+        revokeBtn.Click += async (_, _) => await SetPerm(false);
+        var btnRow = new StackPanel { Orientation = Orientation.Horizontal, Children = { allowBtn, revokeBtn } };
+
+        var panel = new StackPanel { Spacing = 10, MinWidth = 520 };
+        panel.Children.Add(new TextBlock { Text = pkg });
+        panel.Children.Add(combo);
+        panel.Children.Add(state);
+        panel.Children.Add(btnRow);
+
+        var dialog = new ContentDialog
+        {
+            Title = $"权限管理 · {pkg}",
+            Content = panel,
+            CloseButtonText = "关闭",
+            XamlRoot = XamlRoot,
+        };
+        await dialog.ShowAsync();
+    }
+
     private async void OnExportClicked(object sender, RoutedEventArgs e)
     {
         if (Selected is not { } a) return;

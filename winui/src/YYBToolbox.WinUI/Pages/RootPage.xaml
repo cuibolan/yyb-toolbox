@@ -1,22 +1,93 @@
 <UserControl
     x:Class="YYBToolbox.WinUI.Pages.RootPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:models="using:YYBToolbox.WinUI.Models">
 
-    <ScrollViewer>
-        <StackPanel Padding="24" Spacing="16" MaxWidth="720">
-            <TextBlock Text="Root / Magisk 模块" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" />
+    <Grid Padding="24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="10">
-                <TextBlock Foreground="#e6e9ef" TextWrapping="Wrap"
-                    Text="Magisk 模块列表、启停、删除、zip 内 manager.apk 提取安装以及刷入模块 zip 等流程正在从原工具箱移植，当前版本先提供基础 Root 状态检测。" />
-                <TextBlock Foreground="#98a2b3" TextWrapping="Wrap"
-                    Text="操作系统分区与模块有风险，请确认已备份重要数据后再进行高级操作。" />
-            </StackPanel>
-
-            <Button Click="OnCheckClicked" Content="检测 Root / Magisk 状态" />
-            <TextBox x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
-                     FontFamily="Consolas" Background="#11151c" Foreground="#e6e9ef" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <TextBlock Text="Root 与 Magisk" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" />
+            <TextBlock Foreground="#98a2b3" VerticalAlignment="Center" Text="引擎已 Root 时可管理模块、执行 root 命令" />
+            <Button HorizontalAlignment="Right" Margin="120,0,0,0" Click="OnRefreshClicked" Content="刷新状态" />
         </StackPanel>
-    </ScrollViewer>
+
+        <Grid Grid.Row="1" Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Spacing="2">
+                <TextBlock Foreground="#98a2b3" FontSize="12" Text="Root / su" />
+                <TextBlock x:Name="SuStatus" Foreground="#e6e9ef" Text="—" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Foreground="#98a2b3" FontSize="12" Text="Magisk" />
+                <TextBlock x:Name="MagiskStatus" Foreground="#e6e9ef" Text="—" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Spacing="2">
+                <TextBlock Foreground="#98a2b3" FontSize="12" Text="Zygisk / LSPosed" />
+                <TextBlock x:Name="ZygiskStatus" Foreground="#e6e9ef" Text="—" />
+            </StackPanel>
+            <StackPanel Grid.Column="3" Spacing="2">
+                <TextBlock Foreground="#98a2b3" FontSize="12" Text="SELinux" />
+                <TextBlock x:Name="SelinuxStatus" Foreground="#e6e9ef" Text="—" />
+            </StackPanel>
+            <StackPanel Grid.Column="4" Spacing="2">
+                <TextBlock Foreground="#98a2b3" FontSize="12" Text="模块数量" />
+                <TextBlock x:Name="ModulesStatus" Foreground="#e6e9ef" Text="—" />
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+            <Button Click="OnInstallModuleClicked" Content="安装 Magisk 模块" />
+            <Button Click="OnInstallBundledApkClicked" Content="装模块自带 APK" />
+            <Button Click="OnOpenMagiskClicked" Content="打开 Magisk" />
+            <Button Click="OnRemountClicked" Content="挂载 /system 读写" />
+            <Button Click="OnSelinuxClicked" Content="SELinux 状态" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8">
+            <Button Click="OnGrantSuClicked" Content="一键授权常见权限(su)" />
+            <Button Click="OnClearFlagsClicked" Content="清理模块标记" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="8">
+            <Button Click="OnEnableModuleClicked" Content="启用选中" />
+            <Button Click="OnDisableModuleClicked" Content="禁用选中" />
+            <Button Click="OnDeleteModuleClicked" Content="删除选中" Foreground="#ef4444" />
+        </StackPanel>
+
+        <ListView x:Name="ModuleList" Grid.Row="5" SelectionMode="Single">
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="models:ModuleInfo">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="2*" />
+                            <ColumnDefinition Width="1.4*" />
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="3*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="{x:Bind Id}" Foreground="#e6e9ef" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind Name}" Foreground="#e6e9ef" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="2" Text="{x:Bind Version}" Foreground="#98a2b3" />
+                        <TextBlock Grid.Column="3" Text="{x:Bind State}" Foreground="#98a2b3" />
+                        <TextBlock Grid.Column="4" Text="{x:Bind Desc}" Foreground="#98a2b3" TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
 </UserControl>

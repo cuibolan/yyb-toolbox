@@ -29,6 +29,7 @@
             <Button Click="OnStopClicked" Content="停止" />
             <Button Click="OnClearClicked" Content="清除数据" />
             <Button Click="OnToggleClicked" Content="禁用 / 启用" />
+            <Button Click="OnPermissionClicked" Content="权限管理" />
             <Button Click="OnExportClicked" Content="导出 APK" />
             <Button Click="OnUninstallClicked" Content="卸载" Foreground="#ef4444" />
         </StackPanel>

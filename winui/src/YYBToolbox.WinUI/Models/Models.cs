@@ -37,3 +37,34 @@ public class DeviceInfo
     public string Magisk { get; set; } = "";
     public string Serial { get; set; } = "";
 }
+
+public class RuntimePermission
+{
+    public string Permission { get; set; } = "";
+    public bool Granted { get; set; }
+}
+
+public class ModuleInfo
+{
+    public string Path { get; set; } = "";
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Version { get; set; } = "";
+    public string Desc { get; set; } = "";
+    public string State { get; set; } = "未知";
+}
+
+public class ReleaseAsset
+{
+    public string Name { get; set; } = "";
+    public string Url { get; set; } = "";
+    public long Size { get; set; }
+}
+
+public class ReleaseInfo
+{
+    public string Tag { get; set; } = "";
+    public string Body { get; set; } = "";
+    public string HtmlUrl { get; set; } = "";
+    public List<ReleaseAsset> Assets { get; set; } = new();
+}

@@ -9,7 +9,10 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Button Grid.Row="0" Click="OnRunClicked" Content="运行诊断" />
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
+            <Button Click="OnRunClicked" Content="运行诊断" />
+            <Button Click="OnUpdateClicked" Content="检查更新" />
+        </StackPanel>
 
         <ScrollViewer Grid.Row="1">
             <TextBox x:Name="DiagBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"

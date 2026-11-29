@@ -20,7 +20,7 @@
 ├─ .gitignore
 ├─ installer/
 │  ├─ YYBToolbox.iss             # Inno Setup 安装包脚本
-│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.3.4.0.exe
+│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.3.4.1.exe
 └─ src/YYBToolbox.WinUI/
    ├─ YYBToolbox.WinUI.csproj   # 工程文件（自包含、unpackaged、x64）
    ├─ app.manifest
@@ -31,6 +31,7 @@
    │  ├─ AdbClient.cs           # adb 调用、设备、应用、文件、截图、日志
    │  ├─ DeviceInfoCollector.cs# 设备信息采集（getprop / 存储 / 内存 / 电池 / Root 等）
    │  ├─ ConfigService.cs       # 配置读写（adb 路径、serial 等）
+   │  ├─ GithubReleaseService.cs# GitHub Release 解析、asset 挑选与带进度缓存下载
    │  ├─ AppState.cs            # 全局单例状态、连接流程与诊断日志（startup.log）
    │  ├─ AdbError.cs
    │  └─ DialogHelper.cs
@@ -40,11 +41,11 @@
       ├─ FilesPage.xaml          # 文件浏览
       ├─ ShellPage.xaml          # 终端
       ├─ LogcatPage.xaml         # 日志抓取
-      ├─ ShotPage.xaml           # 截图 / 保存
-      ├─ SettingsPage.xaml       # 连接与配置
-      ├─ DiagPage.xaml           # 诊断
-      ├─ MicrogPage.xaml         # MicroG 环境检测
-      └─ RootPage.xaml           # Root / Magisk 状态检测
+      ├─ ShotPage.xaml           # 截图 / 录屏 / 保存
+      ├─ SettingsPage.xaml       # 连接配置与显示 / 系统设置
+      ├─ DiagPage.xaml           # 诊断与检查更新
+      ├─ MicrogPage.xaml         # MicroG 检测与一键安装
+      └─ RootPage.xaml           # Root / Magisk 状态检测与模块管理
 ```
 
 ## 环境要求
@@ -82,7 +83,7 @@ dotnet publish -c Release -r win-x64
 & "D:\Program Files\Inno Setup 7\ISCC.exe" installer\YYBToolbox.iss
 ```
 
-产物：`installer\dist\YYBToolbox_Setup_1.3.4.0.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
+产物：`installer\dist\YYBToolbox_Setup_1.3.4.1.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
 创建开始菜单 / 桌面快捷方式、带卸载入口；打包时排除运行期生成的 `config.json`、日志、截图、
 缓存和随包下载的 adb 工具目录。
 
@@ -91,17 +92,20 @@ dotnet publish -c Release -r win-x64
 - **首页**：型号 / 品牌、Android / SDK、ABI、分辨率 / DPI、存储、内存、电池、运行时间、
   SELinux、Root / Magisk、序列号，可手动刷新。
 - **应用管理**：第三方 / 系统 / 全部列表、按包名过滤；启动（先 `resolve-activity` 解析启动组件，`am start -n` 优先，monkey 兜底拉起）、停止、清除数据、禁用 / 启用、
-  卸载、导出 APK、安装 APK。
+  卸载、导出 APK、安装 APK；运行时权限查看、允许 / 撤销。
 - **文件**：远程目录浏览（含目录 / 文件 / 链接识别，支持 Root 浏览）、上级目录、前往、拉取选中文件到本地、
   推送本地文件到当前目录、删除选中项。
 - **终端**：输入 adb shell 命令并回显结果。
 - **日志**：按级别（V/D/I/W/E）与 Tag 过滤；有界缓冲（保留最近 1500 行）定时批量刷新，开始 / 停止抓取、清空；
   再次启动前自动清理上一轮残留的 logcat 进程，避免孤儿进程同时刷屏。
-- **截图**：截取当前屏幕、预览、保存为 PNG。
-- **系统设置**：adb.exe 路径、设备序列号（serial），保存后重建连接；可恢复默认。
-- **诊断**：adb 探测、设备列表、当前状态、SELinux、Root 检测。
-- **MicroG**：检测已安装的 GmsCore / GsfProxy / FakeGApps 等相关包。
-- **Root**：su 检测、`su -c id`、Magisk 应用检测。
+- **截图 / 录屏**：截取当前屏幕、预览、保存为 PNG；15 / 60 秒录屏并拉取 mp4。
+- **系统设置**：adb.exe 路径、设备序列号（serial）；分辨率 / DPI 应用与重置、屏幕旋转、动画缩放、保持唤醒、
+  打开系统设置与开发者选项、查看已安装用户、当前 Activity、输入文本。
+- **诊断**：adb 探测、设备列表、当前状态、SELinux、Root 检测；检查 GitHub 最新 Release 并版本对比，一键打开发布页。
+- **MicroG**：检测 GmsCore / Companion / GsfProxy / FakeGApps / LSPosed 与签名伪装授权；一键安装 / 修复
+  （Release 解析、缓存下载、签名冲突备份卸载、安装后授权与电池白名单、GsfProxy 比对、FakeGApps 安装）、本地 APK 安装、跳转 MicroG 设置 / LSPosed。
+- **Root**：su / Magisk / Zygisk / SELinux / 模块数量检测；模块列表、启用 / 禁用 / 删除、刷入模块 zip、
+  zip 内 manager.apk 提取安装；打开 Magisk、挂载 /system 读写、SELinux 状态、清理模块 remove 标记。
 
 ## MicroG 说明
 
@@ -114,12 +118,10 @@ MicroG **只提供谷歌服务框架**（GmsCore / GsfProxy / FakeGApps 等）�
 
 ## 尚未移植（待办）
 
-以下原 Python 工具箱中的复杂流程暂未在 C# 侧实现，对应页面先提供状态检测与说明：
+核心功能已对齐 Python 版，剩余少量边角项暂未实现：
 
-1. MicroG 一键安装：Release 解析、选 asset、下载、签名冲突备份卸载、授权、电池白名单、
-   FakeGApps 检测。
-2. Magisk 模块管理：模块列表、启停、删除、zip 内 `manager.apk` 提取安装、刷入模块 zip。
-3. 录屏、应用权限弹窗管理、系统设置项（分辨率 / 动画 / 唤醒 / 输入等）、检查更新对接。
+1. 终端页 root 模式开关（当前 root 命令可通过 `su -c` 在命令里直接指定）。
+2. 个别高级系统设置项（如部分隐藏的开发者选项跳转）。
 
 ## 与原工程的关系
 

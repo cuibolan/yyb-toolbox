@@ -5,6 +5,10 @@ namespace YYBToolbox.WinUI.Services;
 
 public class AppState
 {
+    public const string Version = "1.3.4.1";
+    public const string ReleasesApi = "https://api.github.com/repos/cuibolan/yyb-toolbox/releases/latest";
+    public const string ReleasesPage = "https://github.com/cuibolan/yyb-toolbox/releases/latest";
+
     public static AppState Current { get; } = new();
 
     public ConfigService Config { get; }

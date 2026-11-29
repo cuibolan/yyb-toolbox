@@ -4,19 +4,73 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer>
-        <StackPanel Padding="24" Spacing="16" MaxWidth="720">
-            <TextBlock Text="MicroG 环境" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" />
-
-            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="10">
-                <TextBlock Foreground="#e6e9ef" TextWrapping="Wrap"
-                    Text="MicroG 只提供谷歌服务框架（GmsCore / GsfProxy / FakeGApps 等），本身不提供应用商店。若要下载应用，请安装 Aurora Store 等第三方开源商店。" />
+        <StackPanel Padding="24" Spacing="16" MaxWidth="860">
+            <StackPanel Spacing="4">
+                <TextBlock Text="MicroG 一键安装与修复" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" />
                 <TextBlock Foreground="#98a2b3" TextWrapping="Wrap"
-                    Text="一键安装 MicroG、签名冲突备份卸载、授权与电池白名单等流程正在从原工具箱移植，当前版本先提供说明与基础连接状态。" />
+                    Text="为 Android 引擎提供 Google 服务替代方案（需签名伪装）。MicroG 只提供谷歌服务框架，本身不提供应用商店，下载应用请另装 Aurora Store 等第三方商店。" />
             </StackPanel>
 
-            <Button Click="OnCheckClicked" Content="检查已安装的 MicroG 包" />
-            <TextBox x:Name="ResultBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
-                     FontFamily="Consolas" Background="#11151c" Foreground="#e6e9ef" />
+            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="12">
+                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="组件状态" />
+                <Grid ColumnSpacing="24" RowSpacing="10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
+                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="microG Services" />
+                        <TextBlock x:Name="GmsStatus" Foreground="#e6e9ef" Text="检测中…" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2">
+                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="microG Companion" />
+                        <TextBlock x:Name="VendingStatus" Foreground="#e6e9ef" Text="检测中…" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="2" Spacing="2">
+                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="GsfProxy (GSF)" />
+                        <TextBlock x:Name="GsfStatus" Foreground="#e6e9ef" Text="检测中…" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2">
+                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="签名伪装 FakeGApps" />
+                        <TextBlock x:Name="FakeStatus" Foreground="#e6e9ef" Text="检测中…" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
+                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="LSPosed" />
+                        <TextBlock x:Name="LsposedStatus" Foreground="#e6e9ef" Text="检测中…" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="2" Spacing="2">
+                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="签名伪装授权" />
+                        <TextBlock x:Name="SpoofStatus" Foreground="#e6e9ef" Text="—" />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="8">
+                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="安装选项" />
+                <CheckBox x:Name="UninstallCheck" Content="签名冲突时自动备份并卸载已有 GMS（官方 Google 服务必须卸载）" />
+                <CheckBox x:Name="GrantCheck" Content="安装后自动授予运行时权限、加入电池优化白名单" />
+                <CheckBox x:Name="FakeCheck" Content="未检测到签名伪装时安装 FakeGApps（需在 LSPosed 中启用）" />
+                <CheckBox x:Name="ForceCheck" Content="强制重新下载（忽略缓存安装包）" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                    <Button Click="OnInstallClicked" Content="一键安装 / 修复 MicroG" />
+                    <Button Click="OnLocalClicked" Content="仅安装本地 APK" />
+                    <Button Click="OnRefreshClicked" Content="重新检测" />
+                    <Button Click="OnOpenSettingsClicked" Content="打开 MicroG 设置" />
+                    <Button Click="OnOpenLsposedClicked" Content="打开 LSPosed" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="8">
+                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="安装日志" />
+                <ProgressBar x:Name="MicrogBar" Minimum="0" Maximum="100" Value="0" />
+                <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                         FontFamily="Consolas" MinHeight="180" Background="#11151c" Foreground="#e6e9ef" />
+            </StackPanel>
+
+            <TextBlock Foreground="#98a2b3" TextWrapping="Wrap"
+                Text="说明：microG 需要在系统层面允许「签名伪装」，常见实现是 Magisk + LSPosed + FakeGApps。若组件状态显示未启用，请打开 LSPosed 勾选 FakeGApps 并作用到「系统框架」，然后重启引擎。" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.System;
 using YYBToolbox.WinUI.Services;
 
 namespace YYBToolbox.WinUI.Pages;
@@ -45,5 +46,38 @@ public sealed partial class DiagPage : UserControl
 
         DiagBox.Text = string.Join("\n", lines);
         AppState.Current.SetStatus("诊断完成");
+    }
+
+    private async void OnUpdateClicked(object sender, RoutedEventArgs e)
+    {
+        AppState.Current.SetStatus("正在检查更新…");
+        try
+        {
+            var rel = await GithubReleaseService.FetchReleaseAsync(AppState.ReleasesApi, "self_release.json", null);
+            var latest = rel.Tag.TrimStart('v', 'V').Trim();
+            if (GithubReleaseService.CompareVersions(rel.Tag, AppState.Version) <= 0)
+            {
+                AppState.Current.SetStatus($"已是最新版 v{AppState.Version}");
+                await DialogHelper.InfoAsync(XamlRoot, "检查更新", $"当前已是最新版（v{AppState.Version}）。");
+                return;
+            }
+
+            var body = rel.Body.Trim();
+            if (body.Length > 600) body = body[..600] + "…";
+            var url = string.IsNullOrEmpty(rel.HtmlUrl) ? AppState.ReleasesPage : rel.HtmlUrl;
+            var msg = $"发现新版本 v{latest}（当前 v{AppState.Version}）\n\n";
+            if (body.Length > 0) msg += body + "\n\n";
+            msg += "是否打开发布页下载新版？";
+
+            AppState.Current.SetStatus($"有新版本：v{latest}");
+            var open = await DialogHelper.ConfirmAsync(XamlRoot, "发现新版本", msg);
+            if (open && Uri.TryCreate(url, UriKind.Absolute, out var uri))
+                await Launcher.LaunchUriAsync(uri);
+        }
+        catch (Exception ex)
+        {
+            AppState.Current.SetStatus($"检查更新失败：{ex.Message}");
+            await DialogHelper.InfoAsync(XamlRoot, "检查更新失败", $"无法连接 GitHub：\n{ex.Message}\n\n可稍后手动重试。");
+        }
     }
 }

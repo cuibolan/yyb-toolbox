@@ -49,6 +49,36 @@ public sealed partial class ShotPage : UserControl
         }
     }
 
+    private async void OnRecord15Clicked(object sender, RoutedEventArgs e) => await RecordAsync(15);
+
+    private async void OnRecord60Clicked(object sender, RoutedEventArgs e) => await RecordAsync(60);
+
+    private async Task RecordAsync(int seconds)
+    {
+        var adb = AppState.Current.Adb;
+        if (!adb.Ready || adb.State() != "device")
+        {
+            AppState.Current.SetStatus("引擎未连接，无法录屏");
+            return;
+        }
+
+        var remote = "/sdcard/yyb_record.mp4";
+        AppState.Current.SetStatus($"开始录制 {seconds} 秒…");
+        try
+        {
+            await Task.Run(() => adb.RecordScreen(remote, seconds));
+            Directory.CreateDirectory(ConfigService.ShotDir);
+            var local = Path.Combine(ConfigService.ShotDir, $"record_{DateTime.Now:yyyyMMdd_HHmmss}.mp4");
+            await Task.Run(() => adb.PullFile(remote, local, timeout: 300));
+            AppState.Current.SetStatus($"录屏已保存：{local}");
+            await DialogHelper.InfoAsync(XamlRoot, "录屏完成", local);
+        }
+        catch (Exception ex)
+        {
+            AppState.Current.SetStatus($"录屏失败：{ex.Message}");
+        }
+    }
+
     private async Task LoadImageAsync(byte[] png)
     {
         var stream = new InMemoryRandomAccessStream();

@@ -9,8 +9,6 @@ namespace YYBToolbox.WinUI;
 
 public sealed partial class MainWindow : Window
 {
-    private const string ShellVersion = "1.3.4.0";
-
     private const uint WM_SETICON = 0x0080;
     private const int ICON_SMALL = 0;
     private const int ICON_BIG = 1;
@@ -45,7 +43,7 @@ public sealed partial class MainWindow : Window
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1280, 820));
         AppState.Current.WindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         ApplyWindowIcon();
-        VersionBadge.Text = $"v{ShellVersion}";
+        VersionBadge.Text = $"v{AppState.Version}";
         StatusBar.Text = "就绪";
 
         AppState.Current.StatusChanged += text =>

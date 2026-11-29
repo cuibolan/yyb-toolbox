@@ -12,6 +12,8 @@
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8">
             <Button Click="OnShotClicked" Content="截取当前屏幕" />
             <Button Click="OnSaveClicked" Content="保存到本地" />
+            <Button Click="OnRecord15Clicked" Content="录制 15 秒" />
+            <Button Click="OnRecord60Clicked" Content="录制 60 秒" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1">

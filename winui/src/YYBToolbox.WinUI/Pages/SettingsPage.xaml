@@ -29,8 +29,81 @@
                 <Button Click="OnResetClicked" Content="恢复默认" />
             </StackPanel>
 
+            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="12">
+                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="显示设置" />
+
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="160" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="分辨率" Foreground="#98a2b3" VerticalAlignment="Center" />
+                    <ComboBox x:Name="ResBox" Grid.Column="1" SelectedIndex="2" MinWidth="150">
+                        <ComboBoxItem Content="480x320" />
+                        <ComboBoxItem Content="960x540" />
+                        <ComboBoxItem Content="1280x720" />
+                        <ComboBoxItem Content="1600x900" />
+                        <ComboBoxItem Content="1920x1080" />
+                        <ComboBoxItem Content="2560x1440" />
+                    </ComboBox>
+                    <Button Grid.Column="2" Click="OnApplySizeClicked" Content="应用" />
+                    <Button Grid.Column="3" Click="OnResetSizeClicked" Content="重置" />
+                </Grid>
+
+                <Grid ColumnSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="160" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="DPI" Foreground="#98a2b3" VerticalAlignment="Center" />
+                    <ComboBox x:Name="DpiBox" Grid.Column="1" SelectedIndex="1" MinWidth="150">
+                        <ComboBoxItem Content="120" />
+                        <ComboBoxItem Content="160" />
+                        <ComboBoxItem Content="200" />
+                        <ComboBoxItem Content="240" />
+                        <ComboBoxItem Content="260" />
+                        <ComboBoxItem Content="280" />
+                        <ComboBoxItem Content="320" />
+                        <ComboBoxItem Content="400" />
+                    </ComboBox>
+                    <Button Grid.Column="2" Click="OnApplyDensityClicked" Content="应用" />
+                    <Button Grid.Column="3" Click="OnResetDensityClicked" Content="重置" />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="旋转" Foreground="#98a2b3" VerticalAlignment="Center" />
+                    <Button Click="OnRotationClicked" Tag="0" Content="0°" />
+                    <Button Click="OnRotationClicked" Tag="90" Content="90°" />
+                    <Button Click="OnRotationClicked" Tag="180" Content="180°" />
+                    <Button Click="OnRotationClicked" Tag="270" Content="270°" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="动画" Foreground="#98a2b3" VerticalAlignment="Center" />
+                    <Button Click="OnAnimClicked" Tag="0" Content="关闭动画" />
+                    <Button Click="OnAnimClicked" Tag="0.5" Content="0.5x" />
+                    <Button Click="OnAnimClicked" Tag="1" Content="1x" />
+                    <Button Click="OnKeepAwakeClicked" Content="保持唤醒" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="8">
+                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="其他设置" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Click="OnOpenSettingsClicked" Content="打开系统设置" />
+                    <Button Click="OnOpenDevOptionsClicked" Content="开发者选项" />
+                    <Button Click="OnListUsersClicked" Content="查看已安装用户" />
+                    <Button Click="OnCurrentActivityClicked" Content="当前 Activity" />
+                    <Button Click="OnInputTextClicked" Content="输入文本" />
+                </StackPanel>
+            </StackPanel>
+
             <TextBlock Foreground="#98a2b3" TextWrapping="Wrap"
-                Text="保存后会按新的 adb 路径与序列号重建连接。若自动探测不到 adb，可手动指定 platform-tools 中的 adb.exe。" />
+                Text="提示：应用宝引擎分辨率被应用宝自身缩放控制，修改 wm size/density 可能只影响部分界面，重启引擎后会恢复默认。建议优先在应用宝「设置 - 性能」中调整。" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>
