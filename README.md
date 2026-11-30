@@ -7,6 +7,10 @@
 - GitHub Release：[v1.4.0-winui](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui)（`YYBToolbox_Setup_1.4.0.exe`）
 - 国内镜像（豆包云盘，同一文件）：[YYBToolbox_Setup_1.4.0.exe](https://feishu.doubao.com/drive/file/L4OabBWCpou0x4xilaLcO0OJnEe)
 
+> **安全检测**：`YYBToolbox_Setup_1.4.0.exe` 已于 2026-11-30 通过 360 软件开放平台安全检测（软件 ID 5096787）。
+>
+> <img src="https://aka.doubaocdn.com/s/h2Uh9UC50e" alt="360 安全检测通过" width="420">
+
 ## 技术栈
 
 - C# / WinUI 3（Windows App SDK 2.7.0），深色中文界面，unpackaged（解包）桌面应用。
@@ -156,5 +160,3 @@ MicroG **只提供谷歌服务框架**（GmsCore / GsfProxy / FakeGApps 等）�
 - [Android Platform Tools](https://developer.android.com/tools/releases/platform-tools) — 工具箱依赖的 `adb` 命令行工具
 
 开发与打包使用 [.NET 9](https://dotnet.microsoft.com/)、[Windows App SDK](https://github.com/microsoft/WindowsAppSDK) 与 [Inno Setup](https://jrsoftware.org/isinfo.php)。
-
-powered by Doubao
