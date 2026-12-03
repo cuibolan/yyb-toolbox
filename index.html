@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YYB Toolbox - 安卓引擎工具箱</title>
+<meta name="description" content="YYB Toolbox 是一个开源的 Windows 桌面工具箱，用于调试「腾讯应用宝电脑版」内置的 Android 引擎，提供应用管理、MicroG 安装、Root/Magisk、镜像修补等一站式能力。">
+<style>
+  :root{
+    --bg:#0f1117; --card:#171a23; --border:#262b38;
+    --text:#e8eaf0; --muted:#9aa3b5; --accent:#4f8cff; --accent2:#3ddc97;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .container{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  header{border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(15,17,23,.85);backdrop-filter:blur(10px);z-index:10}
+  header .container{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--text)}
+  .logo-badge{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+              display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff}
+  nav a{margin-left:22px;color:var(--muted);font-size:14px}
+  nav a:hover{color:var(--text);text-decoration:none}
+
+  /* Hero */
+  .hero{text-align:center;padding:80px 0 60px}
+  .hero h1{font-size:44px;font-weight:800;letter-spacing:-1px;margin-bottom:16px}
+  .hero h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:18px;max-width:640px;margin:0 auto 36px}
+  .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:10px;font-weight:600;font-size:15px;transition:.2s}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#3a7bf0;text-decoration:none;transform:translateY(-1px)}
+  .btn-ghost{background:var(--card);border:1px solid var(--border);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--accent);text-decoration:none;transform:translateY(-1px)}
+
+  /* Section */
+  section{padding:56px 0}
+  .section-title{font-size:26px;font-weight:700;margin-bottom:10px}
+  .section-sub{color:var(--muted);margin-bottom:32px}
+
+  /* Download cards */
+  .dl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+  .dl-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px;transition:.2s}
+  .dl-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .dl-card .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;margin-bottom:12px}
+  .tag-rec{background:rgba(61,220,151,.15);color:var(--accent2)}
+  .tag-alt{background:rgba(79,140,255,.15);color:var(--accent)}
+  .dl-card h3{font-size:18px;margin-bottom:6px}
+  .dl-card .desc{color:var(--muted);font-size:14px;margin-bottom:18px}
+  .dl-card .links{display:flex;flex-direction:column;gap:10px}
+  .dl-link{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:9px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:14px;transition:.2s}
+  .dl-link:hover{border-color:var(--accent);text-decoration:none}
+  .dl-link small{color:var(--muted);margin-left:auto}
+
+  /* Features */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;transition:.2s}
+  .card:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .card .icon{font-size:26px;margin-bottom:12px}
+  .card h3{font-size:16px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:14px}
+
+  /* Security */
+  .security{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px 26px}
+  .security .shield{font-size:34px}
+  .security .txt{font-size:15px}
+  .security .txt strong{color:var(--accent2)}
+
+  /* Notice */
+  .notice{background:rgba(255,193,7,.08);border:1px solid rgba(255,193,7,.3);border-radius:12px;padding:20px 24px;color:#f0c36a;font-size:14px}
+  .notice strong{display:block;margin-bottom:6px;color:#ffd166}
+
+  /* Footer */
+  footer{border-top:1px solid var(--border);padding:32px 0;margin-top:40px;color:var(--muted);font-size:14px}
+  footer .container{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  @media(max-width:600px){
+    .hero h1{font-size:32px}
+    .hero{padding:56px 0 40px}
+    nav a{margin-left:14px;font-size:13px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Header ===== -->
+<header>
+  <div class="container">
+    <a class="logo" href="#" id="backTop">
+      <span class="logo-badge">Y</span>
+      <span>YYB Toolbox</span>
+    </a>
+    <nav>
+      <a href="#download">下载</a>
+      <a href="#features">功能</a>
+      <a href="https://github.com/cuibolan/yyb-toolbox" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<div class="hero container">
+  <h1>YYB Toolbox<br><span>安卓引擎工具箱</span></h1>
+  <p>一个开源的 Windows 桌面工具，用于调试「腾讯应用宝电脑版」内置的 Android 引擎（Androws）。连接 ADB、管理应用、一键装 MicroG、Root / Magisk、离线镜像修补，一站式搞定。免费开源，持续更新。</p>
+  <div class="btns">
+    <a class="btn btn-primary" href="https://github.com/cuibolan/yyb-toolbox/releases" target="_blank" rel="noopener">
+      ⬇ 从 GitHub 下载
+    </a>
+    <a class="btn btn-ghost" href="https://feishu.doubao.com/drive/file/L4OabBWCpou0x4xilaLcO0OJnEe" target="_blank" rel="noopener">
+      🚀 国内镜像下载
+    </a>
+  </div>
+</div>
+
+<!-- ===== Download ===== -->
+<section id="download">
+  <div class="container">
+    <h2 class="section-title">下载</h2>
+    <p class="section-sub">两个版本，功能对齐。WinUI 版为全 C# 重写、带安装包；Python 版免安装、双击即用。</p>
+    <div class="dl-grid">
+      <div class="dl-card">
+        <span class="tag tag-rec">推荐 · WinUI 3 重写版</span>
+        <h3>YYBToolbox 1.4.0（WinUI）</h3>
+        <p class="desc">C# / WinUI 3 全量重写，深色界面，自包含 x64 安装包，无需装运行时。</p>
+        <div class="links">
+          <a class="dl-link" href="https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui" target="_blank" rel="noopener">⬇ GitHub Release<small>Setup 安装包</small></a>
+          <a class="dl-link" href="https://feishu.doubao.com/drive/file/L4OabBWCpou0x4xilaLcO0OJnEe" target="_blank" rel="noopener">🚀 国内镜像<small>豆包云盘</small></a>
+        </div>
+      </div>
+      <div class="dl-card">
+        <span class="tag tag-alt">Python / tkinter 原版</span>
+        <h3>YYBToolbox 1.4.0（Python）</h3>
+        <p class="desc">纯 Python 标准库 + tkinter，免安装、免 Python，解压双击 exe 即用。</p>
+        <div class="links">
+          <a class="dl-link" href="https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0" target="_blank" rel="noopener">⬇ GitHub Release<small>zip 压缩包</small></a>
+          <a class="dl-link" href="https://feishu.doubao.com/drive/file/EQedbXwv1o9oiBxEh9EcrM77nYf" target="_blank" rel="noopener">🚀 国内镜像<small>豆包云盘</small></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Features ===== -->
+<section id="features" style="background:rgba(255,255,255,.02)">
+  <div class="container">
+    <h2 class="section-title">功能特性</h2>
+    <p class="section-sub">面向应用宝电脑版 Android 引擎的完整调试工具链。</p>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">🔌</div>
+        <h3>ADB 连接</h3>
+        <p>自动探测 adb.exe、连接 127.0.0.1:5555，设备信息一键采集。</p>
+      </div>
+      <div class="card">
+        <div class="icon">📦</div>
+        <h3>应用管理</h3>
+        <p>启动 / 停止 / 卸载 / 导出 APK / 安装 APK，运行时权限管理。</p>
+      </div>
+      <div class="card">
+        <div class="icon">🎮</div>
+        <h3>MicroG 一键安装</h3>
+        <p>GmsCore / Companion / GsfProxy / FakeGApps 检测与一键修复。</p>
+      </div>
+      <div class="card">
+        <div class="icon">🛠️</div>
+        <h3>Root / Magisk</h3>
+        <p>模块列表、启用 / 禁用 / 删除、刷入 zip，/system 读写挂载。</p>
+      </div>
+      <div class="card">
+        <div class="icon">💾</div>
+        <h3>离线镜像 Root 修补</h3>
+        <p>内置 dd 与 QEMU，提取 boot、Magisk 修补后写回新 system.vhd。</p>
+      </div>
+      <div class="card">
+        <div class="icon">📷</div>
+        <h3>截图 / 录屏</h3>
+        <p>截屏保存 PNG，15 / 60 秒录屏并拉取 mp4。</p>
+      </div>
+      <div class="card">
+        <div class="icon">📁</div>
+        <h3>文件浏览</h3>
+        <p>远程目录浏览、上传 / 下载，支持 Root 浏览系统目录。</p>
+      </div>
+      <div class="card">
+        <div class="icon">📜</div>
+        <h3>日志 / 终端</h3>
+        <p>logcat 按级别与 Tag 过滤抓取，内置 adb shell 终端。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Security ===== -->
+<section>
+  <div class="container">
+    <div class="security">
+      <span class="shield">🛡️</span>
+      <span class="txt"><strong>已通过 360 安全检测</strong>WinUI 安装包已于 2026-11-30 通过 360 软件开放平台安全检测（软件 ID 5096787）。</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Notice ===== -->
+<section>
+  <div class="container">
+    <div class="notice">
+      <strong>⚠ 免责声明</strong>
+      本工具为第三方开源项目，与腾讯公司及其关联方无任何关系，未获其授权或认可。文中「应用宝」「Androws」仅用于说明调试对象，相关商标归其权利人所有。请通过腾讯官网获取正版应用宝电脑版。使用本工具产生的任何后果由使用者自行承担。
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="container">
+    <span>© 2026 YYB Toolbox · 开源项目</span>
+    <span>
+      <a href="https://github.com/cuibolan/yyb-toolbox" target="_blank" rel="noopener">GitHub</a> ·
+      <a href="https://github.com/cuibolan/yyb-toolbox/releases" target="_blank" rel="noopener">Releases</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('backTop').addEventListener('click', function(e){
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
