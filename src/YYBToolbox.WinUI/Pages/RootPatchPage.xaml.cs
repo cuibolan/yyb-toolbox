@@ -29,12 +29,14 @@ public sealed partial class RootPatchPage : UserControl
             LogBox.SelectionStart = LogBox.Text.Length;
         });
 
+    private void Progress(string label, double p) => Log($"{label} {p:0.#}%");
+
     private void RefreshToolStatus()
     {
-        DdStatus.Text = RootPatchService.HasBundledDd ? "已内置" : "未找到";
+        DdStatus.Text = RootPatchService.HasDd ? "已就绪" : "未下载";
         var qemu = RootPatchService.FindQemuImg();
         QemuStatus.Text = string.IsNullOrEmpty(qemu) ? "未安装" : "已安装";
-        InstallerStatus.Text = RootPatchService.HasBundledQemuInstaller ? "已内置" : "未内置";
+        InstallerStatus.Text = RootPatchService.HasQemuInstaller ? "已就绪" : "未下载";
     }
 
     private void DetectImage()
@@ -78,9 +80,20 @@ public sealed partial class RootPatchPage : UserControl
             return;
         }
 
-        AppState.Current.SetStatus("正在提取 boot 分区…");
+        AppState.Current.SetStatus("正在准备所需工具…");
         try
         {
+            await RootPatchService.EnsureDdAsync(Log, Progress);
+            if (string.IsNullOrEmpty(RootPatchService.FindQemuImg()))
+            {
+                await RootPatchService.EnsureQemuInstallerAsync(Log, Progress);
+                AppState.Current.SetStatus("请先运行 QEMU 安装器，完成后回到本页重试");
+                await DialogHelper.InfoAsync(XamlRoot, "需要先安装 QEMU",
+                    "QEMU 安装器已下载到本地。请点「安装 QEMU」完成安装，然后回到本页重新提取。");
+                return;
+            }
+
+            AppState.Current.SetStatus("正在提取 boot 分区…");
             await Task.Run(() => RootPatchService.PrepareExtract(image, workDir, Log));
             AppState.Current.SetStatus("boot.img 提取完成，可在 Magisk 中修补");
             await DialogHelper.InfoAsync(XamlRoot, "提取完成",
@@ -110,9 +123,20 @@ public sealed partial class RootPatchPage : UserControl
         var patched = await picker.PickSingleFileAsync();
         if (patched == null) return;
 
-        AppState.Current.SetStatus("正在写回镜像并生成新 VHD…");
+        AppState.Current.SetStatus("正在准备所需工具…");
         try
         {
+            await RootPatchService.EnsureDdAsync(Log, Progress);
+            if (string.IsNullOrEmpty(RootPatchService.FindQemuImg()))
+            {
+                await RootPatchService.EnsureQemuInstallerAsync(Log, Progress);
+                AppState.Current.SetStatus("请先运行 QEMU 安装器，完成后回到本页重试");
+                await DialogHelper.InfoAsync(XamlRoot, "需要先安装 QEMU",
+                    "QEMU 安装器已下载到本地。请点「安装 QEMU」完成安装，然后回到本页重新写回。");
+                return;
+            }
+
+            AppState.Current.SetStatus("正在写回镜像并生成新 VHD…");
             await Task.Run(() => RootPatchService.WriteBack(patched.Path, workDir, Log));
             AppState.Current.SetStatus("新 system.vhd 已生成");
             await DialogHelper.InfoAsync(XamlRoot, "写回完成",
@@ -126,16 +150,13 @@ public sealed partial class RootPatchPage : UserControl
         RefreshToolStatus();
     }
 
-    private void OnInstallQemuClicked(object sender, RoutedEventArgs e)
+    private async void OnInstallQemuClicked(object sender, RoutedEventArgs e)
     {
-        if (!RootPatchService.HasBundledQemuInstaller)
-        {
-            _ = DialogHelper.InfoAsync(XamlRoot, "未内置安装器", "安装器不在 tools\\root 目录，请先安装 QEMU。");
-            return;
-        }
         try
         {
-            Process.Start(new ProcessStartInfo { FileName = RootPatchService.BundledQemuInstaller, UseShellExecute = true });
+            await RootPatchService.EnsureQemuInstallerAsync(Log, Progress);
+            var installer = RootPatchService.ResolveQemuInstaller();
+            Process.Start(new ProcessStartInfo { FileName = installer, UseShellExecute = true });
             AppState.Current.SetStatus("已启动 QEMU 安装器，安装完成后回到本页重试");
         }
         catch (Exception ex)

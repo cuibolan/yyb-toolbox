@@ -16,9 +16,21 @@ public static class RootPatchService
     public const int PartStart = 137216;
     public const int PartSize = 81920;
 
+    // 内置（离线包随安装包预置）目录与首次运行按需下载（online 包）目录
     public static string BundledToolsDir => Path.Combine(ConfigService.AppDirectory, "tools", "root");
+    public static string UserToolsDir => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "YYBToolbox", "tools", "root");
+
     public static string BundledDd => Path.Combine(BundledToolsDir, "dd.exe");
     public static string BundledQemuInstaller => Path.Combine(BundledToolsDir, "qemu-w64-setup.exe");
+    public static string UserDd => Path.Combine(UserToolsDir, "dd.exe");
+    public static string UserQemuInstaller => Path.Combine(UserToolsDir, "qemu-w64-setup.exe");
+
+    // 工具附件所在的独立 Release（dd.exe 与 QEMU 安装器双端共用，不随版本包发布）
+    public const string ToolsReleaseApi = "https://api.github.com/repos/cuibolan/yyb-toolbox/releases/tags/tools";
+    public const string DdAssetName = "dd.exe";
+    public const string QemuInstallerAssetName = "qemu-w64-setup.exe";
 
     public static string WorkingImg(string workDir) => Path.Combine(workDir, "system.img");
     public static string ExtractedBoot(string workDir) => Path.Combine(workDir, "boot.img");
@@ -27,6 +39,42 @@ public static class RootPatchService
 
     public static bool HasBundledDd => File.Exists(BundledDd);
     public static bool HasBundledQemuInstaller => File.Exists(BundledQemuInstaller);
+    public static bool HasUserDd => File.Exists(UserDd);
+    public static bool HasUserQemuInstaller => File.Exists(UserQemuInstaller);
+
+    public static bool HasDd => HasBundledDd || HasUserDd;
+    public static bool HasQemuInstaller => HasBundledQemuInstaller || HasUserQemuInstaller;
+
+    public static string ResolveDd() => HasBundledDd ? BundledDd : UserDd;
+    public static string ResolveQemuInstaller() => HasBundledQemuInstaller ? BundledQemuInstaller : UserQemuInstaller;
+
+    /// <summary>确保 dd.exe 就位：本地（内置或已下载）存在则跳过，否则从 Release 按需下载。</summary>
+    public static async Task EnsureDdAsync(Action<string>? log, Action<string, double>? progress)
+    {
+        if (HasDd) { log?.Invoke("dd.exe 已就位。"); return; }
+        log?.Invoke("本地缺少 dd.exe，正在从 Release 下载 …");
+        var rel = await GithubReleaseService.FetchReleaseAsync(ToolsReleaseApi, "tools_release.json", log);
+        var asset = GithubReleaseService.FindAssetExact(rel, DdAssetName)
+            ?? throw new AdbError("Release 中未找到 dd.exe 工具附件，请从发布页手动获取。");
+        Directory.CreateDirectory(UserToolsDir);
+        await GithubReleaseService.DownloadAsync(asset, UserDd, false, progress, "dd.exe");
+        if (!HasUserDd) throw new AdbError("dd.exe 下载后仍不可用，请重试。");
+        log?.Invoke("dd.exe 下载完成。");
+    }
+
+    /// <summary>确保 QEMU 安装器就位：本地存在则跳过，否则从 Release 按需下载。</summary>
+    public static async Task EnsureQemuInstallerAsync(Action<string>? log, Action<string, double>? progress)
+    {
+        if (HasQemuInstaller) { log?.Invoke("QEMU 安装器已就位。"); return; }
+        log?.Invoke("本地缺少 QEMU 安装器，正在从 Release 下载（体积较大，请耐心等待）…");
+        var rel = await GithubReleaseService.FetchReleaseAsync(ToolsReleaseApi, "tools_release.json", log);
+        var asset = GithubReleaseService.FindAssetExact(rel, QemuInstallerAssetName)
+            ?? throw new AdbError("Release 中未找到 QEMU 安装器附件，请从发布页手动获取。");
+        Directory.CreateDirectory(UserToolsDir);
+        await GithubReleaseService.DownloadAsync(asset, UserQemuInstaller, false, progress, "QEMU 安装器");
+        if (!HasUserQemuInstaller) throw new AdbError("QEMU 安装器下载后仍不可用，请重试。");
+        log?.Invoke("QEMU 安装器下载完成，请运行它完成 QEMU 安装。");
+    }
 
     /// <summary>定位 Androws\Image\&lt;版本&gt;\system.vhd 所在目录，按版本号倒序。</summary>
     public static List<string> FindEngineImageDirs()
@@ -123,17 +171,15 @@ public static class RootPatchService
 
     private static string RequireDd()
     {
-        if (HasBundledDd) return BundledDd;
-        throw new AdbError("未找到内置 dd 工具（tools\\root\\dd.exe）。");
+        if (HasDd) return ResolveDd();
+        throw new AdbError("未找到 dd 工具（tools\\root\\dd.exe），请先完成工具下载。");
     }
 
     private static string RequireQemuImg(Action<string> log)
     {
         var qemu = FindQemuImg();
         if (!string.IsNullOrEmpty(qemu)) return qemu;
-        if (HasBundledQemuInstaller)
-            throw new AdbError("未检测到 QEMU，请先点击「安装 QEMU」运行内置安装器，安装完成后重试。");
-        throw new AdbError("未检测到 qemu-img（QEMU 未安装），请先安装 QEMU 后重试。");
+        throw new AdbError("未检测到 qemu-img（QEMU 未安装）。请先点「安装 QEMU」运行安装器，完成后重试。");
     }
 
     private static void Run(string exe, string[] args, Action<string> log, int timeoutSec)

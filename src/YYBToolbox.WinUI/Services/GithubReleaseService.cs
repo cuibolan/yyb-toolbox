@@ -67,6 +67,13 @@ public static class GithubReleaseService
         return rel;
     }
 
+    /// <summary>按文件名精确匹配附件（忽略大小写）。</summary>
+    public static ReleaseAsset? FindAssetExact(ReleaseInfo rel, string name)
+    {
+        return rel.Assets.FirstOrDefault(a =>
+            string.Equals(a.Name, name, StringComparison.OrdinalIgnoreCase));
+    }
+
     /// <summary>按文件名前缀挑 asset；忽略校验文件与 hw 架构包。</summary>
     public static ReleaseAsset? PickAsset(ReleaseInfo rel, string prefix, params string[] excludeSuffixes)
     {
