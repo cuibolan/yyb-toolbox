@@ -56,6 +56,7 @@
   .dl-link{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:9px;background:var(--bg);border:1px solid var(--border);color:var(--text);font-size:14px;transition:.2s}
   .dl-link:hover{border-color:var(--accent);text-decoration:none}
   .dl-link small{color:var(--muted);margin-left:auto}
+  .dl-link.online{border-style:dashed}
 
   /* Features */
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
@@ -121,15 +122,16 @@
 <section id="download">
   <div class="container">
     <h2 class="section-title">下载</h2>
-    <p class="section-sub">两个版本，功能对齐。WinUI 版为全 C# 重写、带安装包；Python 版免安装、双击即用。</p>
+    <p class="section-sub">两个版本，功能对齐；每版均提供离线包（内置 dd / QEMU 工具）与 Online 精简包（体积更小，首次镜像修补时再联网下载工具）。WinUI 版为全 C# 重写、带安装包；Python 版免安装、双击即用。</p>
     <div class="dl-grid">
       <div class="dl-card">
         <span class="tag tag-rec">推荐 · WinUI 3 重写版</span>
         <h3>YYBToolbox 1.4.0（WinUI）</h3>
         <p class="desc">C# / WinUI 3 全量重写，深色界面，自包含 x64 安装包，无需装运行时。</p>
         <div class="links">
-          <a class="dl-link" href="https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui" target="_blank" rel="noopener">⬇ GitHub Release<small>Setup 安装包</small></a>
-          <a class="dl-link" href="https://feishu.doubao.com/drive/file/L4OabBWCpou0x4xilaLcO0OJnEe" target="_blank" rel="noopener">🚀 国内镜像<small>豆包云盘</small></a>
+          <a class="dl-link" href="https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui" target="_blank" rel="noopener">⬇ 离线包 · GitHub Release<small>约 234 MB · 内置工具</small></a>
+          <a class="dl-link" href="https://feishu.doubao.com/drive/file/L4OabBWCpou0x4xilaLcO0OJnEe" target="_blank" rel="noopener">🚀 离线包 · 国内镜像<small>豆包云盘</small></a>
+          <a class="dl-link online" href="https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui" target="_blank" rel="noopener">⚡ Online 精简版<small>约 62 MB · 工具按需下载</small></a>
         </div>
       </div>
       <div class="dl-card">
@@ -137,8 +139,9 @@
         <h3>YYBToolbox 1.4.0（Python）</h3>
         <p class="desc">纯 Python 标准库 + tkinter，免安装、免 Python，解压双击 exe 即用。</p>
         <div class="links">
-          <a class="dl-link" href="https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0" target="_blank" rel="noopener">⬇ GitHub Release<small>zip 压缩包</small></a>
-          <a class="dl-link" href="https://feishu.doubao.com/drive/file/EQedbXwv1o9oiBxEh9EcrM77nYf" target="_blank" rel="noopener">🚀 国内镜像<small>豆包云盘</small></a>
+          <a class="dl-link" href="https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0" target="_blank" rel="noopener">⬇ 离线包 · GitHub Release<small>约 185 MB · 内置工具</small></a>
+          <a class="dl-link" href="https://feishu.doubao.com/drive/file/EQedbXwv1o9oiBxEh9EcrM77nYf" target="_blank" rel="noopener">🚀 离线包 · 国内镜像<small>豆包云盘</small></a>
+          <a class="dl-link online" href="https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0" target="_blank" rel="noopener">⚡ Online 精简版<small>约 8 MB · 工具按需下载</small></a>
         </div>
       </div>
     </div>
@@ -174,7 +177,7 @@
       <div class="card">
         <div class="icon">💾</div>
         <h3>离线镜像 Root 修补</h3>
-        <p>内置 dd 与 QEMU，提取 boot、Magisk 修补后写回新 system.vhd。</p>
+        <p>dd 与 QEMU 提取 boot、Magisk 修补后写回新 system.vhd；Online 版首次使用时按需下载工具。</p>
       </div>
       <div class="card">
         <div class="icon">📷</div>
