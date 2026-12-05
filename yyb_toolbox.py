@@ -237,8 +237,11 @@ def _fetch_tools_release() -> dict:
         TOOLS_RELEASE_API,
         headers={"User-Agent": f"YYB-Toolbox/{APP_VERSION}",
                  "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(req, timeout=15) as r:
-        return json.loads(r.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        raise RuntimeError(f"查询 GitHub 工具列表失败：{e}。请检查网络（或代理）后重试。") from e
 
 
 def _pick_tool_asset(release: dict, name: str) -> dict | None:
@@ -256,19 +259,27 @@ def _download_tool(url: str, dest: Path, log, label: str) -> Path:
     log(f"下载 {label} …")
     req = urllib.request.Request(url, headers={"User-Agent": "YYB-Toolbox/1.0"})
     tmp = dest.with_suffix(dest.suffix + ".part")
-    with urllib.request.urlopen(req, timeout=60) as r:
-        total = int(r.headers.get("Content-Length") or 0)
-        done = 0
-        with open(tmp, "wb") as f:
-            while True:
-                chunk = r.read(262144)
-                if not chunk:
-                    break
-                f.write(chunk)
-                done += len(chunk)
-                if total:
-                    log(f"{label} {done / 1048576:.1f}/{total / 1048576:.1f} MB")
-    tmp.replace(dest)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            total = int(r.headers.get("Content-Length") or 0)
+            done = 0
+            with open(tmp, "wb") as f:
+                while True:
+                    chunk = r.read(262144)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    done += len(chunk)
+                    if total:
+                        log(f"{label} {done / 1048576:.1f}/{total / 1048576:.1f} MB")
+        tmp.replace(dest)
+    except Exception as e:
+        try:
+            if tmp.exists():
+                tmp.unlink()
+        except OSError:
+            pass
+        raise RuntimeError(f"下载 {label} 失败：{e}。请检查网络（或代理）后重试。") from e
     log(f"下载完成：{dest.name}（{dest.stat().st_size / 1048576:.1f} MB）")
     return dest
 
@@ -2179,7 +2190,7 @@ class ToolboxApp:
             emit("microg_log", f"读取 {api} …")
             req = urllib.request.Request(api, headers={"User-Agent": "YYB-Toolbox/1.0",
                                                        "Accept": "application/vnd.github+json"})
-            with urllib.request.urlopen(req, timeout=25) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 data = json.loads(r.read().decode("utf-8"))
             cache.write_text(json.dumps(data, ensure_ascii=False), "utf-8")
             return data
@@ -3665,7 +3676,7 @@ class ToolboxApp:
                 RELEASES_API,
                 headers={"User-Agent": f"YYB-Toolbox/{APP_VERSION}",
                          "Accept": "application/vnd.github+json"})
-            with urllib.request.urlopen(req, timeout=15) as r:
+            with urllib.request.urlopen(req, timeout=60) as r:
                 return json.loads(r.read().decode("utf-8"))
 
         def done(rel, err):
