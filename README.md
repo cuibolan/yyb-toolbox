@@ -3,6 +3,8 @@
 这是原「安卓引擎工具箱（YYB Toolbox）」的 **C# / WinUI 3 全量重写版本**，即本仓库 `win-ui`
 分支的根目录内容；原 Python 实现保留在 `main` 分支，互不覆盖。
 
+**官网**：<https://yyb-toolbox.pages.dev/>（双端下载入口）
+
 **下载（WinUI 3 重写版 1.4.0）**：
 - GitHub Release：[v1.4.0-winui](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui)（`YYBToolbox_Setup_1.4.0.exe`）
 - 国内镜像（豆包云盘，同一文件）：[YYBToolbox_Setup_1.4.0.exe](https://feishu.doubao.com/drive/file/L4OabBWCpou0x4xilaLcO0OJnEe)
