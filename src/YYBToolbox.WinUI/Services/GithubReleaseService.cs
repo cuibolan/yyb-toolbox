@@ -9,13 +9,33 @@ namespace YYBToolbox.WinUI.Services;
 /// <summary>GitHub Release 查询、资源挑选与带进度缓存下载。</summary>
 public static class GithubReleaseService
 {
-    private static readonly HttpClient Http = new(new HttpClientHandler
+    private static HttpClient CreateClient(TimeSpan timeout) =>
+        new(new HttpClientHandler
+        {
+            AutomaticDecompression = DecompressionMethods.All,
+            // 显式沿用系统代理，避免默认代理行为在不同环境下不一致
+            UseProxy = true,
+            Proxy = System.Net.WebRequest.GetSystemWebProxy(),
+        })
+        {
+            Timeout = timeout,
+        };
+
+    // 元数据（Release JSON）查询：直连 GitHub 较慢，给足 60s 余量
+    private static readonly HttpClient MetaHttp = CreateClient(TimeSpan.FromSeconds(60));
+
+    // 大文件下载：QEMU 安装器约 180MB，流式读取，超时放宽到 15 分钟
+    private static readonly HttpClient DownloadHttp = CreateClient(TimeSpan.FromMinutes(15));
+
+    /// <summary>把底层网络异常映射成可读的中文提示。</summary>
+    private static string Describe(Exception e)
     {
-        AutomaticDecompression = DecompressionMethods.All,
-    })
-    {
-        Timeout = TimeSpan.FromSeconds(25),
-    };
+        if (e is TaskCanceledException or TimeoutException)
+            return "连接 GitHub 超时，请检查网络（或代理）后重试；大文件下载请耐心等待。";
+        if (e is HttpRequestException hre)
+            return $"无法连接 GitHub：{hre.Message}";
+        return e.Message;
+    }
 
     public static async Task<ReleaseInfo> FetchReleaseAsync(string api, string cacheName, Action<string>? log = null)
     {
@@ -27,7 +47,7 @@ public static class GithubReleaseService
             using var req = new HttpRequestMessage(HttpMethod.Get, api);
             req.Headers.UserAgent.ParseAdd("YYB-Toolbox/1.0");
             req.Headers.Accept.ParseAdd("application/vnd.github+json");
-            using var resp = await Http.SendAsync(req);
+            using var resp = await MetaHttp.SendAsync(req);
             resp.EnsureSuccessStatusCode();
             json = await resp.Content.ReadAsStringAsync();
             Directory.CreateDirectory(ConfigService.CacheDir);
@@ -35,9 +55,9 @@ public static class GithubReleaseService
         }
         catch (Exception e)
         {
-            log?.Invoke($"在线查询失败：{e.Message}，尝试使用本地缓存");
+            log?.Invoke($"在线查询失败：{Describe(e)}，尝试使用本地缓存");
             if (File.Exists(cachePath)) json = File.ReadAllText(cachePath);
-            else throw;
+            else throw new AdbError(Describe(e));
         }
         return Parse(json);
     }
@@ -99,27 +119,35 @@ public static class GithubReleaseService
 
         Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
         var tmp = destPath + ".part";
-        using var resp = await Http.GetAsync(asset.Url, HttpCompletionOption.ResponseHeadersRead);
-        resp.EnsureSuccessStatusCode();
-        var total = resp.Content.Headers.ContentLength ?? 0;
-
-        await using var src = await resp.Content.ReadAsStreamAsync();
-        await using var fs = File.Create(tmp);
-        var buf = new byte[262144];
-        long done = 0;
-        int n;
-        while ((n = await src.ReadAsync(buf.AsMemory())) > 0)
+        try
         {
-            await fs.WriteAsync(buf.AsMemory(0, n));
-            done += n;
-            if (total > 0) progress?.Invoke(label, done * 100.0 / total);
+            using var resp = await DownloadHttp.GetAsync(asset.Url, HttpCompletionOption.ResponseHeadersRead);
+            resp.EnsureSuccessStatusCode();
+            var total = resp.Content.Headers.ContentLength ?? 0;
+
+            await using var src = await resp.Content.ReadAsStreamAsync();
+            await using var fs = File.Create(tmp);
+            var buf = new byte[262144];
+            long done = 0;
+            int n;
+            while ((n = await src.ReadAsync(buf.AsMemory())) > 0)
+            {
+                await fs.WriteAsync(buf.AsMemory(0, n));
+                done += n;
+                if (total > 0) progress?.Invoke(label, done * 100.0 / total);
+            }
+            await fs.FlushAsync();
+            fs.Close();
+            if (File.Exists(destPath)) File.Delete(destPath);
+            File.Move(tmp, destPath);
+            dest.Refresh();
+            return dest;
         }
-        await fs.FlushAsync();
-        fs.Close();
-        if (File.Exists(destPath)) File.Delete(destPath);
-        File.Move(tmp, destPath);
-        dest.Refresh();
-        return dest;
+        catch (Exception e)
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            throw new AdbError(Describe(e));
+        }
     }
 
     /// <summary>把 v1.3.4.1 / 1.3.4 解析成最多 4 段数字并比较。</summary>
