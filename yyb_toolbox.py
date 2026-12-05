@@ -205,6 +205,97 @@ ROOT_TOOLS_DIR = APP_DIR / "tools" / "root"
 BUNDLED_DD = ROOT_TOOLS_DIR / "dd.exe"
 BUNDLED_QEMU_INSTALLER = ROOT_TOOLS_DIR / "qemu-w64-setup.exe"
 
+# 首次运行按需下载目录（online 包不带内置工具，缺省时下载到本地用户目录）
+_USER_TOOLS_DIR = Path(os.environ.get("LOCALAPPDATA", str(APP_DIR))) / "YYBToolbox" / "tools" / "root"
+USER_DD = _USER_TOOLS_DIR / "dd.exe"
+USER_QEMU_INSTALLER = _USER_TOOLS_DIR / "qemu-w64-setup.exe"
+
+# 工具附件所在的独立 Release（dd.exe 与 QEMU 安装器双端共用，不随版本包发布）
+TOOLS_RELEASE_API = "https://api.github.com/repos/cuibolan/yyb-toolbox/releases/tags/tools"
+DD_ASSET_NAME = "dd.exe"
+QEMU_INSTALLER_ASSET_NAME = "qemu-w64-setup.exe"
+
+
+def _has_dd() -> bool:
+    return BUNDLED_DD.is_file() or USER_DD.is_file()
+
+
+def _has_qemu_installer() -> bool:
+    return BUNDLED_QEMU_INSTALLER.is_file() or USER_QEMU_INSTALLER.is_file()
+
+
+def _resolve_dd() -> Path:
+    return BUNDLED_DD if BUNDLED_DD.is_file() else USER_DD
+
+
+def _resolve_qemu_installer() -> Path:
+    return BUNDLED_QEMU_INSTALLER if BUNDLED_QEMU_INSTALLER.is_file() else USER_QEMU_INSTALLER
+
+
+def _fetch_tools_release() -> dict:
+    req = urllib.request.Request(
+        TOOLS_RELEASE_API,
+        headers={"User-Agent": f"YYB-Toolbox/{APP_VERSION}",
+                 "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=15) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def _pick_tool_asset(release: dict, name: str) -> dict | None:
+    for a in release.get("assets", []):
+        if a.get("name", "").lower() == name.lower():
+            return a
+    return None
+
+
+def _download_tool(url: str, dest: Path, log, label: str) -> Path:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_file():
+        log(f"使用缓存：{dest.name}（{dest.stat().st_size / 1048576:.1f} MB）")
+        return dest
+    log(f"下载 {label} …")
+    req = urllib.request.Request(url, headers={"User-Agent": "YYB-Toolbox/1.0"})
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        total = int(r.headers.get("Content-Length") or 0)
+        done = 0
+        with open(tmp, "wb") as f:
+            while True:
+                chunk = r.read(262144)
+                if not chunk:
+                    break
+                f.write(chunk)
+                done += len(chunk)
+                if total:
+                    log(f"{label} {done / 1048576:.1f}/{total / 1048576:.1f} MB")
+    tmp.replace(dest)
+    log(f"下载完成：{dest.name}（{dest.stat().st_size / 1048576:.1f} MB）")
+    return dest
+
+
+def ensure_dd(log) -> Path:
+    """确保 dd.exe 就位：本地存在则跳过，否则从 Release 按需下载。"""
+    if _has_dd():
+        return _resolve_dd()
+    log("本地缺少 dd.exe，正在从 Release 下载 …")
+    rel = _fetch_tools_release()
+    asset = _pick_tool_asset(rel, DD_ASSET_NAME)
+    if not asset:
+        raise RuntimeError("Release 中未找到 dd.exe 工具附件，请从发布页手动获取。")
+    return _download_tool(asset["browser_download_url"], USER_DD, log, "dd.exe")
+
+
+def ensure_qemu_installer(log) -> Path:
+    """确保 QEMU 安装器就位：本地存在则跳过，否则从 Release 按需下载。"""
+    if _has_qemu_installer():
+        return _resolve_qemu_installer()
+    log("本地缺少 QEMU 安装器，正在从 Release 下载（体积较大，请耐心等待）…")
+    rel = _fetch_tools_release()
+    asset = _pick_tool_asset(rel, QEMU_INSTALLER_ASSET_NAME)
+    if not asset:
+        raise RuntimeError("Release 中未找到 QEMU 安装器附件，请从发布页手动获取。")
+    return _download_tool(asset["browser_download_url"], USER_QEMU_INSTALLER, log, "QEMU 安装器")
+
 
 def find_qemu_img() -> Path | None:
     """在已安装的 QEMU 目录里查找 qemu-img.exe；未安装返回 None。"""
@@ -239,9 +330,10 @@ def root_patch_prepare(image_file: Path, work_dir: Path, log) -> Path:
     boot = work_dir / "boot.img"
     qemu = find_qemu_img()
     if not qemu:
-        raise RuntimeError("未检测到 qemu-img（QEMU 未安装），请先运行内置 QEMU 安装器。")
-    if not BUNDLED_DD.is_file():
-        raise RuntimeError("未找到内置 dd 工具（tools\\root\\dd.exe）。")
+        raise RuntimeError("未检测到 qemu-img（QEMU 未安装），请先点「安装 QEMU」运行安装器。")
+    if not _has_dd():
+        raise RuntimeError("未找到 dd 工具（tools\\root\\dd.exe），请先完成工具下载。")
+    dd = _resolve_dd()
 
     if image_file.suffix.lower() == ".img":
         log(f"源文件为 IMG，直接作为工作镜像：{image_file}")
@@ -252,7 +344,7 @@ def root_patch_prepare(image_file: Path, work_dir: Path, log) -> Path:
                               str(image_file), str(working_img)], log)
 
     log("用 dd 抽取 boot 分区 …")
-    _run_root_tool(BUNDLED_DD, [
+    _run_root_tool(dd, [
         f"if={working_img}", f"of={boot}",
         f"bs={SECTOR_SIZE}", f"skip={PART_START}", f"count={PART_SIZE}",
     ], log)
@@ -267,9 +359,10 @@ def root_patch_writeback(patched: Path, work_dir: Path, log) -> Path:
     final_vhd = work_dir / "system.vhd"
     qemu = find_qemu_img()
     if not qemu:
-        raise RuntimeError("未检测到 qemu-img（QEMU 未安装），请先安装 QEMU。")
-    if not BUNDLED_DD.is_file():
-        raise RuntimeError("未找到内置 dd 工具（tools\\root\\dd.exe）。")
+        raise RuntimeError("未检测到 qemu-img（QEMU 未安装），请先点「安装 QEMU」运行安装器。")
+    if not _has_dd():
+        raise RuntimeError("未找到 dd 工具（tools\\root\\dd.exe），请先完成工具下载。")
+    dd = _resolve_dd()
     if not working_img.is_file():
         raise RuntimeError("工作镜像 system.img 不存在，请先执行「提取 boot」。")
     if not patched.is_file():
@@ -279,7 +372,7 @@ def root_patch_writeback(patched: Path, work_dir: Path, log) -> Path:
     shutil.copy2(patched, patched_work)
 
     log("用 dd 写回 boot 分区（notrunc）…")
-    _run_root_tool(BUNDLED_DD, [
+    _run_root_tool(dd, [
         f"if={patched_work}", f"of={working_img}",
         f"bs={SECTOR_SIZE}", f"seek={PART_START}", "conv=notrunc",
     ], log)
@@ -1377,10 +1470,10 @@ class ToolboxApp:
                                   patch_log.see("end")))
 
         def refresh_status():
-            dd = "已内置" if BUNDLED_DD.is_file() else "未找到"
+            dd = "已就绪" if _has_dd() else "未下载"
             qemu = "已安装" if find_qemu_img() else "未安装"
-            inst = "已内置" if BUNDLED_QEMU_INSTALLER.is_file() else "未内置"
-            dd_lbl.config(text=f"内置 dd：{dd}")
+            inst = "已就绪" if _has_qemu_installer() else "未下载"
+            dd_lbl.config(text=f"dd：{dd}")
             qm_lbl.config(text=f"QEMU / qemu-img：{qemu}")
             ins_lbl.config(text=f"QEMU 安装器：{inst}")
 
@@ -1467,6 +1560,10 @@ class ToolboxApp:
                 return
 
             def fn():
+                ensure_dd(log_write)
+                if not find_qemu_img():
+                    ensure_qemu_installer(log_write)
+                    raise RuntimeError("QEMU 尚未安装。安装器已下载，请点「安装 QEMU」完成安装后重试。")
                 return root_patch_prepare(Path(image), wd, log_write)
 
             def done(res, err):
@@ -1486,6 +1583,10 @@ class ToolboxApp:
                 return
 
             def fn():
+                ensure_dd(log_write)
+                if not find_qemu_img():
+                    ensure_qemu_installer(log_write)
+                    raise RuntimeError("QEMU 尚未安装。安装器已下载，请点「安装 QEMU」完成安装后重试。")
                 return root_patch_writeback(Path(f), wd, log_write)
 
             def done(res, err):
@@ -1498,14 +1599,18 @@ class ToolboxApp:
             run_worker(fn, done)
 
         def install_qemu(_=None):
-            if not BUNDLED_QEMU_INSTALLER.is_file():
-                messagebox.showinfo("未内置", "安装器不在 tools\\root 目录。", parent=top)
-                return
-            try:
-                os.startfile(str(BUNDLED_QEMU_INSTALLER))
+            def work():
+                ensure_qemu_installer(log_write)
+                installer = str(_resolve_qemu_installer())
+                top.after(0, lambda: os.startfile(installer))
                 self.set_status("已启动 QEMU 安装器，安装完成后回到本页重试")
-            except Exception as e:
-                messagebox.showwarning("启动失败", str(e), parent=top)
+
+            def done(res, err):
+                refresh_status()
+                if err:
+                    messagebox.showwarning("启动失败", str(err), parent=top)
+
+            run_worker(work, done)
 
         self.button(btns, "1. 提取 boot.img", extract, "primary").pack(side="left")
         self.button(btns, "2. 选择修补包并写回", writeback, "success").pack(side="left", padx=8)
