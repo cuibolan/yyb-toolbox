@@ -251,37 +251,63 @@ def _pick_tool_asset(release: dict, name: str) -> dict | None:
     return None
 
 
-def _download_tool(url: str, dest: Path, log, label: str) -> Path:
+# GitHub 附件下载镜像前缀（按实测可用性/速度排序；失效后可在此调整），原始直连作为最后兜底
+_MIRROR_PREFIXES = [
+    "https://ghfast.top/",
+    "https://gh-proxy.com/",
+    "https://ghproxy.net/",
+]
+
+
+def _download_candidates(url: str) -> list:
+    if "github.com/" in url or "objects.githubusercontent.com" in url:
+        return [p + url for p in _MIRROR_PREFIXES] + [url]
+    return [url]
+
+
+def _download_from_url(url: str, tmp: Path, label: str, log) -> None:
+    req = urllib.request.Request(url, headers={"User-Agent": "YYB-Toolbox/1.0"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        total = int(r.headers.get("Content-Length") or 0)
+        done = 0
+        with open(tmp, "wb") as f:
+            while True:
+                chunk = r.read(262144)
+                if not chunk:
+                    break
+                f.write(chunk)
+                done += len(chunk)
+                if total:
+                    log(f"{label} {done / 1048576:.1f}/{total / 1048576:.1f} MB")
+
+
+def _download_tool(url: str, dest: Path, log, label: str, expected_size: int = 0) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.is_file():
         log(f"使用缓存：{dest.name}（{dest.stat().st_size / 1048576:.1f} MB）")
         return dest
-    log(f"下载 {label} …")
-    req = urllib.request.Request(url, headers={"User-Agent": "YYB-Toolbox/1.0"})
     tmp = dest.with_suffix(dest.suffix + ".part")
-    try:
-        with urllib.request.urlopen(req, timeout=120) as r:
-            total = int(r.headers.get("Content-Length") or 0)
-            done = 0
-            with open(tmp, "wb") as f:
-                while True:
-                    chunk = r.read(262144)
-                    if not chunk:
-                        break
-                    f.write(chunk)
-                    done += len(chunk)
-                    if total:
-                        log(f"{label} {done / 1048576:.1f}/{total / 1048576:.1f} MB")
-        tmp.replace(dest)
-    except Exception as e:
+    candidates = _download_candidates(url)
+    last_err = None
+    for idx, cand in enumerate(candidates):
         try:
-            if tmp.exists():
-                tmp.unlink()
-        except OSError:
-            pass
-        raise RuntimeError(f"下载 {label} 失败：{e}。请检查网络（或代理）后重试。") from e
-    log(f"下载完成：{dest.name}（{dest.stat().st_size / 1048576:.1f} MB）")
-    return dest
+            if idx:
+                log(f"切换下载源重试 {label} …")
+            _download_from_url(cand, tmp, label, log)
+            # 大小校验：已知预期字节数时必须一致，避免镜像返回错误页被当成成功
+            if expected_size and tmp.stat().st_size != expected_size:
+                raise RuntimeError(f"下载大小不符（期望 {expected_size} 字节），该来源不可用。")
+            tmp.replace(dest)
+            log(f"下载完成：{dest.name}（{dest.stat().st_size / 1048576:.1f} MB）")
+            return dest
+        except Exception as e:
+            last_err = e
+            try:
+                if tmp.exists():
+                    tmp.unlink()
+            except OSError:
+                pass
+    raise RuntimeError(f"下载 {label} 失败：{last_err}。请检查网络（或代理）后重试。") from last_err
 
 
 def ensure_dd(log) -> Path:
@@ -293,7 +319,7 @@ def ensure_dd(log) -> Path:
     asset = _pick_tool_asset(rel, DD_ASSET_NAME)
     if not asset:
         raise RuntimeError("Release 中未找到 dd.exe 工具附件，请从发布页手动获取。")
-    return _download_tool(asset["browser_download_url"], USER_DD, log, "dd.exe")
+    return _download_tool(asset["browser_download_url"], USER_DD, log, "dd.exe", asset.get("size", 0))
 
 
 def ensure_qemu_installer(log) -> Path:
@@ -305,7 +331,7 @@ def ensure_qemu_installer(log) -> Path:
     asset = _pick_tool_asset(rel, QEMU_INSTALLER_ASSET_NAME)
     if not asset:
         raise RuntimeError("Release 中未找到 QEMU 安装器附件，请从发布页手动获取。")
-    return _download_tool(asset["browser_download_url"], USER_QEMU_INSTALLER, log, "QEMU 安装器")
+    return _download_tool(asset["browser_download_url"], USER_QEMU_INSTALLER, log, "QEMU 安装器", asset.get("size", 0))
 
 
 def find_qemu_img() -> Path | None:
