@@ -31,6 +31,10 @@
 *Online 精简版（约 8 MB，工具首次镜像修补时按需联网下载）*
 - GitHub Release：[v1.4.0](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0)（`YYBToolbox_1.4.0_Python_Online.zip`，暂无云盘镜像）
 
+*工具备用下载（Online 包自动下载失败 / 过慢时手动兜底，程序不会自动拉取云盘链接）*
+- QEMU 安装器（豆包云盘，与 `tools` Release 同一文件，180,204,136 字节）：[qemu-w64-setup-20250826.exe](https://feishu.doubao.com/drive/file/EwaxbSx3YoDC04xFaFkcKhygnWf)
+  - 手动放置：下载后改名为 `qemu-w64-setup.exe`，放到 `%LOCALAPPDATA%\YYBToolbox\tools\root\`，工具箱检测到本地已存在即跳过自动下载；`dd.exe` 暂无云盘镜像，仍从 Release 获取。
+
 > **自动检查更新**：启动后会在后台静默查询一次 GitHub Releases；发现新版会弹窗提示并可跳转发布页下载。也可以随时在「诊断与维护 → 检查更新」手动检查。网络不可达时只在状态栏提示，不弹窗打断。
 
 ### adb：自动识别，缺了就自动安装
