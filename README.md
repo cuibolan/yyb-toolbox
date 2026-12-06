@@ -23,8 +23,13 @@
 4. 顶部显示「已连接」即可开始使用。
 
 **下载（Python / tkinter 原版 1.4.0）**：
+
+*离线包（内置 dd / QEMU 工具）*
 - GitHub Release：[v1.4.0](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0)（`YYBToolbox_1.4.0_Python.zip`）
 - 国内镜像（豆包云盘，同一文件）：[YYBToolbox_1.4.0_Python.zip](https://feishu.doubao.com/drive/file/EQedbXwv1o9oiBxEh9EcrM77nYf)
+
+*Online 精简版（约 8 MB，工具首次镜像修补时按需联网下载）*
+- GitHub Release：[v1.4.0](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0)（`YYBToolbox_1.4.0_Python_Online.zip`，暂无云盘镜像）
 
 > **自动检查更新**：启动后会在后台静默查询一次 GitHub Releases；发现新版会弹窗提示并可跳转发布页下载。也可以随时在「诊断与维护 → 检查更新」手动检查。网络不可达时只在状态栏提示，不弹窗打断。
 
