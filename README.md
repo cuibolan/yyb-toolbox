@@ -6,8 +6,14 @@
 **官网**：<https://yyb-toolbox.pages.dev/>（双端下载入口）
 
 **下载（WinUI 3 重写版 1.4.0）**：
+
+*离线包（内置 dd / QEMU 工具，约 234 MB）*
 - GitHub Release：[v1.4.0-winui](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui)（`YYBToolbox_Setup_1.4.0.exe`）
 - 国内镜像（豆包云盘，同一文件）：[YYBToolbox_Setup_1.4.0.exe](https://feishu.doubao.com/drive/file/L4OabBWCpou0x4xilaLcO0OJnEe)
+
+*Online 精简版（约 62 MB，工具首次镜像修补时按需联网下载）*
+- GitHub Release：[v1.4.0-winui](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui)（`YYBToolbox_Setup_1.4.0_Online.exe`）
+- 国内镜像（豆包云盘，同一文件）：[YYBToolbox_Setup_1.4.0_Online.exe](https://feishu.doubao.com/drive/file/Ku2mbLXBso5uaxxJCXMcT7KSnsb)
 
 > **安全检测**：`YYBToolbox_Setup_1.4.0.exe` 已于 2026-11-30 通过 360 软件开放平台安全检测（软件 ID 5096787）。
 >
