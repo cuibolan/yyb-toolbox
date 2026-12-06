@@ -27,6 +27,25 @@ public static class GithubReleaseService
     // 大文件下载：QEMU 安装器约 180MB，流式读取，超时放宽到 15 分钟
     private static readonly HttpClient DownloadHttp = CreateClient(TimeSpan.FromMinutes(15));
 
+    // GitHub 附件下载镜像前缀（按实测可用性/速度排序；失效后可在此调整），原始直连作为最后兜底
+    private static readonly string[] MirrorPrefixes =
+    {
+        "https://ghfast.top/",
+        "https://gh-proxy.com/",
+        "https://ghproxy.net/",
+    };
+
+    /// <summary>构造下载候选地址：GitHub 附件先依次走镜像前缀，最后回退原始直连。</summary>
+    private static IEnumerable<string> BuildCandidates(string original)
+    {
+        var isGitHub = original.Contains("github.com/", StringComparison.OrdinalIgnoreCase)
+            || original.Contains("objects.githubusercontent.com", StringComparison.OrdinalIgnoreCase);
+        if (isGitHub)
+            foreach (var p in MirrorPrefixes)
+                yield return p + original;
+        yield return original;
+    }
+
     /// <summary>把底层网络异常映射成可读的中文提示。</summary>
     private static string Describe(Exception e)
     {
@@ -119,35 +138,52 @@ public static class GithubReleaseService
 
         Directory.CreateDirectory(Path.GetDirectoryName(destPath)!);
         var tmp = destPath + ".part";
-        try
-        {
-            using var resp = await DownloadHttp.GetAsync(asset.Url, HttpCompletionOption.ResponseHeadersRead);
-            resp.EnsureSuccessStatusCode();
-            var total = resp.Content.Headers.ContentLength ?? 0;
+        var candidates = BuildCandidates(asset.Url).ToList();
+        Exception? lastError = null;
 
-            await using var src = await resp.Content.ReadAsStreamAsync();
-            await using var fs = File.Create(tmp);
-            var buf = new byte[262144];
-            long done = 0;
-            int n;
-            while ((n = await src.ReadAsync(buf.AsMemory())) > 0)
-            {
-                await fs.WriteAsync(buf.AsMemory(0, n));
-                done += n;
-                if (total > 0) progress?.Invoke(label, done * 100.0 / total);
-            }
-            await fs.FlushAsync();
-            fs.Close();
-            if (File.Exists(destPath)) File.Delete(destPath);
-            File.Move(tmp, destPath);
-            dest.Refresh();
-            return dest;
-        }
-        catch (Exception e)
+        foreach (var url in candidates)
         {
-            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
-            throw new AdbError(Describe(e));
+            try
+            {
+                await DownloadFromUrlAsync(url, asset, tmp, progress, label);
+                // 大小校验：已知预期字节数时必须一致，避免镜像返回错误页被当成成功
+                if (asset.Size > 0 && new FileInfo(tmp).Length != asset.Size)
+                    throw new AdbError($"下载大小不符（期望 {asset.Size} 字节），该来源不可用。");
+                if (File.Exists(destPath)) File.Delete(destPath);
+                File.Move(tmp, destPath);
+                dest.Refresh();
+                return dest;
+            }
+            catch (Exception e)
+            {
+                lastError = e;
+                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            }
         }
+
+        throw new AdbError(lastError is AdbError ae ? ae.Message : Describe(lastError!));
+    }
+
+    private static async Task DownloadFromUrlAsync(string url, ReleaseAsset asset, string tmp,
+        Action<string, double>? progress, string label)
+    {
+        using var resp = await DownloadHttp.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
+        resp.EnsureSuccessStatusCode();
+        var total = resp.Content.Headers.ContentLength ?? asset.Size;
+
+        await using var src = await resp.Content.ReadAsStreamAsync();
+        await using var fs = File.Create(tmp);
+        var buf = new byte[262144];
+        long done = 0;
+        int n;
+        while ((n = await src.ReadAsync(buf.AsMemory())) > 0)
+        {
+            await fs.WriteAsync(buf.AsMemory(0, n));
+            done += n;
+            if (total > 0) progress?.Invoke(label, done * 100.0 / total);
+        }
+        await fs.FlushAsync();
+        fs.Close();
     }
 
     /// <summary>把 v1.3.4.1 / 1.3.4 解析成最多 4 段数字并比较。</summary>
