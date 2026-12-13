@@ -14,8 +14,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <TextBlock Text="文件传输" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
-            <TextBlock Text="在引擎与本机之间推送、拉取和管理文件" FontSize="12" Foreground="#98a2b3" VerticalAlignment="Center" />
+            <TextBlock Text="文件传输" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="在引擎与本机之间推送、拉取和管理文件" FontSize="12" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
         </StackPanel>
 
         <Grid Grid.Row="1" ColumnSpacing="8">
@@ -41,13 +41,13 @@
             </Grid.ColumnDefinitions>
             <Button Grid.Column="0" Click="OnPushClicked" Content="推送文件到当前目录" />
             <Button Grid.Column="1" Click="OnPullClicked" Content="拉取选中文件" />
-            <Button Grid.Column="2" Click="OnDeleteClicked" Content="删除选中项" Foreground="#ef4444" />
+            <Button Grid.Column="2" Click="OnDeleteClicked" Content="删除选中项" Foreground="{ThemeResource AppDangerBrush}" />
             <CheckBox Grid.Column="4" x:Name="RootToggle" Content="Root 浏览"
                       Checked="OnRootToggleChanged" Unchecked="OnRootToggleChanged"
                       VerticalAlignment="Center" />
         </Grid>
 
-        <Grid Grid.Row="3" Background="#11151c" Padding="16,8">
+        <Grid Grid.Row="3" Background="{ThemeResource AppPanelBackgroundBrush}" Padding="16,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="1*" />
@@ -55,11 +55,11 @@
                 <ColumnDefinition Width="1.6*" />
                 <ColumnDefinition Width="1*" />
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="名称" Foreground="#98a2b3" FontSize="12" />
-            <TextBlock Grid.Column="1" Text="大小" Foreground="#98a2b3" FontSize="12" />
-            <TextBlock Grid.Column="2" Text="权限" Foreground="#98a2b3" FontSize="12" />
-            <TextBlock Grid.Column="3" Text="修改时间" Foreground="#98a2b3" FontSize="12" />
-            <TextBlock Grid.Column="4" Text="类型" Foreground="#98a2b3" FontSize="12" />
+            <TextBlock Grid.Column="0" Text="名称" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+            <TextBlock Grid.Column="1" Text="大小" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+            <TextBlock Grid.Column="2" Text="权限" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+            <TextBlock Grid.Column="3" Text="修改时间" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+            <TextBlock Grid.Column="4" Text="类型" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
         </Grid>
 
         <ListView x:Name="FileList" Grid.Row="4" IsItemClickEnabled="True" SelectionMode="Single"
@@ -81,11 +81,11 @@
                             <ColumnDefinition Width="1.6*" />
                             <ColumnDefinition Width="1*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{x:Bind Name}" Foreground="#e6e9ef" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Text="{x:Bind Size}" Foreground="#98a2b3" />
-                        <TextBlock Grid.Column="2" Text="{x:Bind Perm}" Foreground="#98a2b3" />
-                        <TextBlock Grid.Column="3" Text="{x:Bind Mtime}" Foreground="#98a2b3" />
-                        <TextBlock Grid.Column="4" Text="{x:Bind Type}" Foreground="#98a2b3" />
+                        <TextBlock Grid.Column="0" Text="{x:Bind Name}" Foreground="{ThemeResource AppPrimaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind Size}" Foreground="{ThemeResource AppSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="2" Text="{x:Bind Perm}" Foreground="{ThemeResource AppSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="3" Text="{x:Bind Mtime}" Foreground="{ThemeResource AppSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="4" Text="{x:Bind Type}" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

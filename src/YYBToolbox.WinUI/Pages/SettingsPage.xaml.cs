@@ -17,6 +17,26 @@ public sealed partial class SettingsPage : UserControl
     {
         AdbPathBox.Text = AppState.Current.Config.AdbPath;
         SerialBox.Text = AppState.Current.Config.Serial;
+
+        var current = AppState.Current.Config.Theme;
+        foreach (var it in ThemeBox.Items)
+        {
+            if (it is ComboBoxItem cbi && cbi.Tag is string t && t == current)
+            {
+                ThemeBox.SelectedItem = cbi;
+                break;
+            }
+        }
+        ThemeBox.SelectedItem ??= ThemeBox.Items.FirstOrDefault();
+    }
+
+    private void OnThemeChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ThemeBox.SelectedItem is not ComboBoxItem item || item.Tag is not string theme) return;
+        if (AppState.Current.Config.Theme == theme) return;
+        AppState.Current.Config.Theme = theme;
+        AppState.Current.Config.Save();
+        ThemeManager.Apply(theme);
     }
 
     private async void OnBrowseAdbClicked(object sender, RoutedEventArgs e)

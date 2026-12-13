@@ -5,19 +5,38 @@
 
     <ScrollViewer>
         <StackPanel Padding="24,24,36,24" Spacing="14" MaxWidth="720">
-            <TextBlock Text="设置" FontSize="24" FontWeight="SemiBold" Foreground="#e6e9ef" />
+            <TextBlock Text="设置" FontSize="24" FontWeight="SemiBold" Foreground="{ThemeResource AppPrimaryTextBrush}" />
 
-            <!-- 连接 -->
-            <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+            <!-- 外观主题 -->
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <SymbolIcon Symbol="Link" Grid.Column="0" Foreground="#98a2b3" />
+                <SymbolIcon Symbol="Setting" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                 <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="adb.exe 路径" />
-                    <TextBlock Foreground="#98a2b3" FontSize="12" Text="留空则自动探测 PATH 与常见 platform-tools 路径" />
+                    <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="外观主题" />
+                    <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="深色、浅色或跟随系统，切换后立即生效" />
+                </StackPanel>
+                <ComboBox x:Name="ThemeBox" Grid.Column="2" MinWidth="160" SelectionChanged="OnThemeChanged">
+                    <ComboBoxItem Tag="dark" Content="深色" />
+                    <ComboBoxItem Tag="light" Content="浅色" />
+                    <ComboBoxItem Tag="system" Content="跟随系统" />
+                </ComboBox>
+            </Grid>
+
+            <!-- 连接 -->
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <SymbolIcon Symbol="Link" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
+                <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="adb.exe 路径" />
+                    <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="留空则自动探测 PATH 与常见 platform-tools 路径" />
                 </StackPanel>
                 <Grid Grid.Column="2" ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
@@ -29,30 +48,30 @@
                 </Grid>
             </Grid>
 
-            <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <SymbolIcon Symbol="CellPhone" Grid.Column="0" Foreground="#98a2b3" />
+                <SymbolIcon Symbol="CellPhone" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                 <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="设备序列号" />
-                    <TextBlock Foreground="#98a2b3" FontSize="12" Text="引擎在线时的 adb 连接序列号" />
+                    <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="设备序列号" />
+                    <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="引擎在线时的 adb 连接序列号" />
                 </StackPanel>
                 <TextBox x:Name="SerialBox" Grid.Column="2" PlaceholderText="127.0.0.1:5555" MinWidth="200" />
             </Grid>
 
-            <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <SymbolIcon Symbol="Save" Grid.Column="0" Foreground="#98a2b3" />
+                <SymbolIcon Symbol="Save" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                 <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="保存配置" />
-                    <TextBlock Foreground="#98a2b3" FontSize="12" Text="保存后按新设置重建 adb 连接" />
+                    <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="保存配置" />
+                    <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="保存后按新设置重建 adb 连接" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                     <Button Click="OnSaveClicked" Content="保存配置" />
@@ -61,16 +80,16 @@
             </Grid>
 
             <!-- 显示 -->
-            <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <SymbolIcon Symbol="Video" Grid.Column="0" Foreground="#98a2b3" />
+                <SymbolIcon Symbol="Video" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                 <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="分辨率" />
-                    <TextBlock Foreground="#98a2b3" FontSize="12" Text="修改 wm size，需引擎在线" />
+                    <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="分辨率" />
+                    <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="修改 wm size，需引擎在线" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                     <ComboBox x:Name="ResBox" SelectedIndex="2" MinWidth="150">
@@ -86,16 +105,16 @@
                 </StackPanel>
             </Grid>
 
-            <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <SymbolIcon Symbol="Setting" Grid.Column="0" Foreground="#98a2b3" />
+                <SymbolIcon Symbol="Setting" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                 <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="DPI" />
-                    <TextBlock Foreground="#98a2b3" FontSize="12" Text="修改 wm density，需引擎在线" />
+                    <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="DPI" />
+                    <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="修改 wm density，需引擎在线" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                     <ComboBox x:Name="DpiBox" SelectedIndex="1" MinWidth="150">
@@ -113,16 +132,16 @@
                 </StackPanel>
             </Grid>
 
-            <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <SymbolIcon Symbol="Rotate" Grid.Column="0" Foreground="#98a2b3" />
+                <SymbolIcon Symbol="Rotate" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                 <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="旋转" />
-                    <TextBlock Foreground="#98a2b3" FontSize="12" Text="设置屏幕方向" />
+                    <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="旋转" />
+                    <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="设置屏幕方向" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                     <Button Click="OnRotationClicked" Tag="0" Content="0°" />
@@ -132,16 +151,16 @@
                 </StackPanel>
             </Grid>
 
-            <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <SymbolIcon Symbol="Sync" Grid.Column="0" Foreground="#98a2b3" />
+                <SymbolIcon Symbol="Sync" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                 <StackPanel Grid.Column="1" Spacing="2">
-                    <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="动画" />
-                    <TextBlock Foreground="#98a2b3" FontSize="12" Text="窗口动画缩放与保持唤醒" />
+                    <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="动画" />
+                    <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="窗口动画缩放与保持唤醒" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
                     <Button Click="OnAnimClicked" Tag="0" Content="关闭动画" />
@@ -152,16 +171,16 @@
             </Grid>
 
             <!-- 其他操作 -->
-            <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16">
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <SymbolIcon Symbol="Admin" Grid.Column="0" Foreground="#98a2b3" VerticalAlignment="Top" />
+                <SymbolIcon Symbol="Admin" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Top" />
                 <StackPanel Grid.Column="1" Spacing="10">
                     <StackPanel Spacing="2">
-                        <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="系统操作" />
-                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="打开引擎内系统页面或读取状态，需引擎在线" />
+                        <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="系统操作" />
+                        <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="打开引擎内系统页面或读取状态，需引擎在线" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button Click="OnOpenSettingsClicked" Content="打开系统设置" />
@@ -173,7 +192,7 @@
                 </StackPanel>
             </Grid>
 
-            <TextBlock Foreground="#98a2b3" TextWrapping="Wrap"
+            <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" TextWrapping="Wrap"
                 Text="提示：应用宝引擎分辨率被应用宝自身缩放控制，修改 wm size/density 可能只影响部分界面，重启引擎后会恢复默认。建议优先在应用宝「设置 - 性能」中调整。" />
         </StackPanel>
     </ScrollViewer>

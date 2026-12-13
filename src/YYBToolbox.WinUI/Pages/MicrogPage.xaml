@@ -6,13 +6,13 @@
     <ScrollViewer>
         <StackPanel Padding="24,24,36,24" Spacing="12" MaxWidth="860">
             <StackPanel Spacing="4">
-                <TextBlock Text="MicroG 一键安装与修复" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" />
-                <TextBlock Foreground="#98a2b3" FontSize="12" TextWrapping="Wrap"
+                <TextBlock Text="MicroG 一键安装与修复" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource AppPrimaryTextBrush}" />
+                <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" TextWrapping="Wrap"
                     Text="为 Android 引擎提供 Google 服务替代方案（需签名伪装）。MicroG 只提供谷歌服务框架，本身不提供应用商店，下载应用请另装 Aurora Store 等第三方商店。" />
             </StackPanel>
 
-            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="12">
-                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="组件状态" />
+            <StackPanel Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" Spacing="12">
+                <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="组件状态" />
                 <Grid ColumnSpacing="24" RowSpacing="10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -24,34 +24,34 @@
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
-                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="microG Services" />
-                        <TextBlock x:Name="GmsStatus" Foreground="#e6e9ef" Text="检测中…" />
+                        <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="microG Services" />
+                        <TextBlock x:Name="GmsStatus" Foreground="{ThemeResource AppPrimaryTextBrush}" Text="检测中…" />
                     </StackPanel>
                     <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2">
-                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="microG Companion" />
-                        <TextBlock x:Name="VendingStatus" Foreground="#e6e9ef" Text="检测中…" />
+                        <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="microG Companion" />
+                        <TextBlock x:Name="VendingStatus" Foreground="{ThemeResource AppPrimaryTextBrush}" Text="检测中…" />
                     </StackPanel>
                     <StackPanel Grid.Row="0" Grid.Column="2" Spacing="2">
-                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="GsfProxy (GSF)" />
-                        <TextBlock x:Name="GsfStatus" Foreground="#e6e9ef" Text="检测中…" />
+                        <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="GsfProxy (GSF)" />
+                        <TextBlock x:Name="GsfStatus" Foreground="{ThemeResource AppPrimaryTextBrush}" Text="检测中…" />
                     </StackPanel>
                     <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2">
-                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="签名伪装 FakeGApps" />
-                        <TextBlock x:Name="FakeStatus" Foreground="#e6e9ef" Text="检测中…" />
+                        <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="签名伪装 FakeGApps" />
+                        <TextBlock x:Name="FakeStatus" Foreground="{ThemeResource AppPrimaryTextBrush}" Text="检测中…" />
                     </StackPanel>
                     <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
-                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="LSPosed" />
-                        <TextBlock x:Name="LsposedStatus" Foreground="#e6e9ef" Text="检测中…" />
+                        <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="LSPosed" />
+                        <TextBlock x:Name="LsposedStatus" Foreground="{ThemeResource AppPrimaryTextBrush}" Text="检测中…" />
                     </StackPanel>
                     <StackPanel Grid.Row="1" Grid.Column="2" Spacing="2">
-                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="签名伪装授权" />
-                        <TextBlock x:Name="SpoofStatus" Foreground="#e6e9ef" Text="—" />
+                        <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="签名伪装授权" />
+                        <TextBlock x:Name="SpoofStatus" Foreground="{ThemeResource AppPrimaryTextBrush}" Text="—" />
                     </StackPanel>
                 </Grid>
             </StackPanel>
 
-            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="8">
-                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="安装选项" />
+            <StackPanel Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" Spacing="8">
+                <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="安装选项" />
                 <CheckBox x:Name="UninstallCheck" Content="签名冲突时自动备份并卸载已有 GMS（官方 Google 服务必须卸载）" />
                 <CheckBox x:Name="GrantCheck" Content="安装后自动授予运行时权限、加入电池优化白名单" />
                 <CheckBox x:Name="FakeCheck" Content="未检测到签名伪装时安装 FakeGApps（需在 LSPosed 中启用）" />
@@ -66,14 +66,14 @@
                 </StackPanel>
             </StackPanel>
 
-            <StackPanel Background="#171c24" CornerRadius="12" Padding="20" Spacing="8">
-                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="安装日志" />
+            <StackPanel Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" Spacing="8">
+                <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="安装日志" />
                 <ProgressBar x:Name="MicrogBar" Minimum="0" Maximum="100" Value="0" />
                 <TextBox x:Name="LogBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
-                         FontFamily="Consolas" MinHeight="180" Background="#11151c" Foreground="#e6e9ef" />
+                         FontFamily="Consolas" MinHeight="180" Background="{ThemeResource AppPanelBackgroundBrush}" Foreground="{ThemeResource AppPrimaryTextBrush}" />
             </StackPanel>
 
-            <TextBlock Foreground="#98a2b3" TextWrapping="Wrap"
+            <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" TextWrapping="Wrap"
                 Text="说明：microG 需要在系统层面允许「签名伪装」，常见实现是 Magisk + LSPosed + FakeGApps。若组件状态显示未启用，请打开 LSPosed 勾选 FakeGApps 并作用到「系统框架」，然后重启引擎。" />
         </StackPanel>
     </ScrollViewer>

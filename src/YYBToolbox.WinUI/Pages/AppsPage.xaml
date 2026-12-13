@@ -14,8 +14,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <TextBlock Text="应用管理" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
-            <TextBlock Text="查看、启动、导出与卸载引擎内已安装应用" FontSize="12" Foreground="#98a2b3" VerticalAlignment="Center" />
+            <TextBlock Text="应用管理" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="查看、启动、导出与卸载引擎内已安装应用" FontSize="12" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
@@ -37,20 +37,20 @@
             <Button Click="OnToggleClicked" Content="禁用 / 启用" />
             <Button Click="OnPermissionClicked" Content="权限管理" />
             <Button Click="OnExportClicked" Content="导出 APK" />
-            <Button Click="OnUninstallClicked" Content="卸载" Foreground="#ef4444" />
+            <Button Click="OnUninstallClicked" Content="卸载" Foreground="{ThemeResource AppDangerBrush}" />
         </StackPanel>
 
-        <Grid Grid.Row="3" Background="#11151c" Padding="16,8">
+        <Grid Grid.Row="3" Background="{ThemeResource AppPanelBackgroundBrush}" Padding="16,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="3*" />
                 <ColumnDefinition Width="1.2*" />
                 <ColumnDefinition Width="1*" />
                 <ColumnDefinition Width="1*" />
             </Grid.ColumnDefinitions>
-            <TextBlock Grid.Column="0" Text="包名" Foreground="#98a2b3" FontSize="12" />
-            <TextBlock Grid.Column="1" Text="versionCode" Foreground="#98a2b3" FontSize="12" />
-            <TextBlock Grid.Column="2" Text="类型" Foreground="#98a2b3" FontSize="12" />
-            <TextBlock Grid.Column="3" Text="状态" Foreground="#98a2b3" FontSize="12" />
+            <TextBlock Grid.Column="0" Text="包名" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+            <TextBlock Grid.Column="1" Text="versionCode" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+            <TextBlock Grid.Column="2" Text="类型" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+            <TextBlock Grid.Column="3" Text="状态" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
         </Grid>
 
         <ListView x:Name="AppList" Grid.Row="4" SelectionMode="Single" SelectionChanged="OnSelectionChanged">
@@ -70,10 +70,10 @@
                             <ColumnDefinition Width="1*" />
                             <ColumnDefinition Width="1*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="{x:Bind Package}" Foreground="#e6e9ef" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Grid.Column="1" Text="{x:Bind VersionCode}" Foreground="#98a2b3" />
-                        <TextBlock Grid.Column="2" Text="{x:Bind Type}" Foreground="#98a2b3" />
-                        <TextBlock Grid.Column="3" Text="{x:Bind State}" Foreground="#98a2b3" />
+                        <TextBlock Grid.Column="0" Text="{x:Bind Package}" Foreground="{ThemeResource AppPrimaryTextBrush}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind VersionCode}" Foreground="{ThemeResource AppSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="2" Text="{x:Bind Type}" Foreground="{ThemeResource AppSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="3" Text="{x:Bind State}" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>

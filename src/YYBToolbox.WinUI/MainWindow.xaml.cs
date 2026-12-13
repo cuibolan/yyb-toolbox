@@ -43,6 +43,8 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        ThemeManager.RegisterRoot(RootGrid);
+        ThemeManager.Apply(AppState.Current.Config.Theme);
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1316, 860));
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);

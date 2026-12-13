@@ -11,13 +11,13 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock Text="设备信息" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
-                    <TextBlock Text="已连接设备的硬件、系统与运行状态概览" FontSize="12" Foreground="#98a2b3" VerticalAlignment="Center" />
+                    <TextBlock Text="设备信息" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="已连接设备的硬件、系统与运行状态概览" FontSize="12" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
                 </StackPanel>
                 <Button Grid.Column="1" Click="OnRefreshClicked" Content="刷新信息" />
             </Grid>
 
-            <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="24" RowSpacing="12">
+            <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="24" RowSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -27,57 +27,57 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
-                    <TextBlock Text="型号 / 品牌" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="ModelLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="型号 / 品牌" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="ModelLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
                 <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2">
-                    <TextBlock Text="Android / SDK" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="AndroidLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="Android / SDK" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="AndroidLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" Grid.Column="0" Spacing="2">
-                    <TextBlock Text="架构 ABI" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="AbiLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="架构 ABI" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="AbiLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
                 <StackPanel Grid.Row="1" Grid.Column="1" Spacing="2">
-                    <TextBlock Text="分辨率 / DPI" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="ResolutionLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="分辨率 / DPI" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="ResolutionLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="2" Grid.Column="0" Spacing="2">
-                    <TextBlock Text="存储" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="StorageLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="存储" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="StorageLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
                 <StackPanel Grid.Row="2" Grid.Column="1" Spacing="2">
-                    <TextBlock Text="内存" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="MemoryLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="内存" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="MemoryLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="3" Grid.Column="0" Spacing="2">
-                    <TextBlock Text="电池" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="BatteryLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="电池" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="BatteryLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
                 <StackPanel Grid.Row="3" Grid.Column="1" Spacing="2">
-                    <TextBlock Text="运行时间" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="UptimeLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="运行时间" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="UptimeLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="4" Grid.Column="0" Spacing="2">
-                    <TextBlock Text="SELinux" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="SelinuxLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="SELinux" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="SelinuxLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
                 <StackPanel Grid.Row="4" Grid.Column="1" Spacing="2">
-                    <TextBlock Text="Root / Magisk" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="RootLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="Root / Magisk" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="RootLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
 
                 <StackPanel Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="2" Spacing="2">
-                    <TextBlock Text="设备序列号" Foreground="#98a2b3" FontSize="12" />
-                    <TextBlock x:Name="SerialLine" Foreground="#e6e9ef" />
+                    <TextBlock Text="设备序列号" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" />
+                    <TextBlock x:Name="SerialLine" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                 </StackPanel>
             </Grid>
 
-            <TextBlock x:Name="HomeTip" Foreground="#98a2b3" TextWrapping="Wrap"
+            <TextBlock x:Name="HomeTip" Foreground="{ThemeResource AppSecondaryTextBrush}" TextWrapping="Wrap"
                 Text="未连接时请点顶部「连接引擎」。应用管理、文件、终端等页面需要引擎在线后才能读取数据。" />
         </StackPanel>
     </ScrollViewer>

@@ -8,6 +8,28 @@
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#0f1218" />
+                    <SolidColorBrush x:Key="AppPanelBackgroundBrush" Color="#11151c" />
+                    <SolidColorBrush x:Key="AppCardBackgroundBrush" Color="#171c24" />
+                    <SolidColorBrush x:Key="AppDeepBackgroundBrush" Color="#0c1015" />
+                    <SolidColorBrush x:Key="AppPrimaryTextBrush" Color="#e6e9ef" />
+                    <SolidColorBrush x:Key="AppSecondaryTextBrush" Color="#98a2b3" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#ff7a3d" />
+                    <SolidColorBrush x:Key="AppDangerBrush" Color="#ef4444" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#f3f4f6" />
+                    <SolidColorBrush x:Key="AppPanelBackgroundBrush" Color="#e9ebf0" />
+                    <SolidColorBrush x:Key="AppCardBackgroundBrush" Color="#ffffff" />
+                    <SolidColorBrush x:Key="AppDeepBackgroundBrush" Color="#f0f2f5" />
+                    <SolidColorBrush x:Key="AppPrimaryTextBrush" Color="#1a2029" />
+                    <SolidColorBrush x:Key="AppSecondaryTextBrush" Color="#5b6572" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#e8622a" />
+                    <SolidColorBrush x:Key="AppDangerBrush" Color="#d9363e" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

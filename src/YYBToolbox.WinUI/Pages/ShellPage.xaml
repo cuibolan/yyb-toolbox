@@ -11,8 +11,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <TextBlock Text="终端" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
-            <TextBlock Text="通过 adb shell 直接执行命令" FontSize="12" Foreground="#98a2b3" VerticalAlignment="Center" />
+            <TextBlock Text="终端" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="通过 adb shell 直接执行命令" FontSize="12" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
         </StackPanel>
 
         <Grid Grid.Row="1" ColumnSpacing="8">
@@ -26,7 +26,7 @@
 
         <ScrollViewer Grid.Row="2">
             <TextBox x:Name="OutputBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
-                      FontFamily="Consolas" Background="#11151c" Foreground="#e6e9ef" />
+                      FontFamily="Consolas" Background="{ThemeResource AppPanelBackgroundBrush}" Foreground="{ThemeResource AppPrimaryTextBrush}" />
         </ScrollViewer>
     </Grid>
 </UserControl>

@@ -11,8 +11,8 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-            <TextBlock Text="故障诊断" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
-            <TextBlock Text="检查 adb 连接、设备状态、Root 与版本信息" FontSize="12" Foreground="#98a2b3" VerticalAlignment="Center" />
+            <TextBlock Text="故障诊断" FontSize="20" FontWeight="SemiBold" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
+            <TextBlock Text="检查 adb 连接、设备状态、Root 与版本信息" FontSize="12" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
         </StackPanel>
 
         <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
@@ -22,7 +22,7 @@
 
         <ScrollViewer Grid.Row="2">
             <TextBox x:Name="DiagBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
-                     FontFamily="Consolas" Background="#11151c" Foreground="#e6e9ef" />
+                     FontFamily="Consolas" Background="{ThemeResource AppPanelBackgroundBrush}" Foreground="{ThemeResource AppPrimaryTextBrush}" />
         </ScrollViewer>
     </Grid>
 </UserControl>

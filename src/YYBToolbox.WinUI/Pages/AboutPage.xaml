@@ -12,22 +12,22 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock Text="关于" FontSize="24" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
+                <TextBlock Text="关于" FontSize="24" FontWeight="SemiBold" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="HomeButton" Click="OnHomeClicked" Foreground="#e6e9ef" Background="#171c24">
-                        <SymbolIcon Symbol="Home" Foreground="#e6e9ef" />
+                    <Button x:Name="HomeButton" Click="OnHomeClicked" Foreground="{ThemeResource AppPrimaryTextBrush}" Background="{ThemeResource AppCardBackgroundBrush}">
+                        <SymbolIcon Symbol="Home" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                     </Button>
-                    <Button x:Name="ShareButton" Click="OnShareClicked" Foreground="#e6e9ef" Background="#171c24">
-                        <SymbolIcon Symbol="Share" Foreground="#e6e9ef" />
+                    <Button x:Name="ShareButton" Click="OnShareClicked" Foreground="{ThemeResource AppPrimaryTextBrush}" Background="{ThemeResource AppCardBackgroundBrush}">
+                        <SymbolIcon Symbol="Share" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                     </Button>
-                    <Button x:Name="DocButton" Click="OnDocClicked" Foreground="#e6e9ef" Background="#171c24">
-                        <SymbolIcon Symbol="Document" Foreground="#e6e9ef" />
+                    <Button x:Name="DocButton" Click="OnDocClicked" Foreground="{ThemeResource AppPrimaryTextBrush}" Background="{ThemeResource AppCardBackgroundBrush}">
+                        <SymbolIcon Symbol="Document" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                     </Button>
                 </StackPanel>
             </Grid>
 
             <!-- 产品名 -->
-            <TextBlock Text="YYB Toolbox" FontSize="28" FontWeight="Bold" Foreground="#ff7a3d" />
+            <TextBlock Text="YYB Toolbox" FontSize="28" FontWeight="Bold" Foreground="{ThemeResource AppAccentBrush}" />
 
             <!-- 版本 / 运行时 / 系统信息 -->
             <Grid ColumnSpacing="24">
@@ -42,9 +42,9 @@
                             <ColumnDefinition Width="120" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <SymbolIcon Symbol="Repair" Grid.Column="0" Foreground="#98a2b3" />
-                        <TextBlock Grid.Column="1" Text="版本" Foreground="#98a2b3" VerticalAlignment="Center" />
-                        <TextBlock x:Name="VersionLine" Grid.Column="2" Foreground="#e6e9ef" VerticalAlignment="Center" />
+                        <SymbolIcon Symbol="Repair" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="1" Text="版本" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="VersionLine" Grid.Column="2" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
                     </Grid>
                     <Grid ColumnSpacing="12" VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
@@ -52,9 +52,9 @@
                             <ColumnDefinition Width="120" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <SymbolIcon Symbol="Manage" Grid.Column="0" Foreground="#98a2b3" />
-                        <TextBlock Grid.Column="1" Text="运行时" Foreground="#98a2b3" VerticalAlignment="Center" />
-                        <TextBlock x:Name="RuntimeLine" Grid.Column="2" Foreground="#e6e9ef" VerticalAlignment="Center" />
+                        <SymbolIcon Symbol="Manage" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="1" Text="运行时" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="RuntimeLine" Grid.Column="2" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
                     </Grid>
                     <Grid ColumnSpacing="12" VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
@@ -62,54 +62,54 @@
                             <ColumnDefinition Width="120" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <SymbolIcon Symbol="Remote" Grid.Column="0" Foreground="#98a2b3" />
-                        <TextBlock Grid.Column="1" Text="操作系统" Foreground="#98a2b3" VerticalAlignment="Center" />
-                        <TextBlock x:Name="OsLine" Grid.Column="2" Foreground="#e6e9ef" VerticalAlignment="Center" />
+                        <SymbolIcon Symbol="Remote" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
+                        <TextBlock Grid.Column="1" Text="操作系统" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="OsLine" Grid.Column="2" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
                     </Grid>
                 </StackPanel>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2" HorizontalAlignment="Right">
-                    <TextBlock Foreground="#98a2b3" FontSize="12" Text="开发者" />
-                    <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="cuibolan" />
+                    <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="开发者" />
+                    <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="cuibolan" />
                 </StackPanel>
             </Grid>
 
             <!-- 操作卡片 -->
             <StackPanel Spacing="12">
-                <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+                <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <SymbolIcon Symbol="Share" Grid.Column="0" Foreground="#98a2b3" />
+                    <SymbolIcon Symbol="Share" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                     <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="分享「YYB 工具箱」" />
-                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="复制仓库主页链接，方便转发给他人" />
+                        <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="分享「YYB 工具箱」" />
+                        <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="复制仓库主页链接，方便转发给他人" />
                     </StackPanel>
                     <Button Grid.Column="2" Click="OnShareClicked" Content="复制仓库链接" />
                 </Grid>
 
-                <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
+                <Grid Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" ColumnSpacing="16" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <SymbolIcon Symbol="Document" Grid.Column="0" Foreground="#98a2b3" />
+                    <SymbolIcon Symbol="Document" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                     <StackPanel Grid.Column="1" Spacing="2">
-                        <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="版本更新说明" />
-                        <TextBlock Foreground="#98a2b3" FontSize="12" Text="在 GitHub Release 查看各版本变更与安装包" />
+                        <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="版本更新说明" />
+                        <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="在 GitHub Release 查看各版本变更与安装包" />
                     </StackPanel>
                     <Button Grid.Column="2" Click="OnDocClicked" Content="查看" />
                 </Grid>
 
-                <Expander Background="#171c24" CornerRadius="12" Padding="20" HorizontalContentAlignment="Stretch">
+                <Expander Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" HorizontalContentAlignment="Stretch">
                     <Expander.Header>
                         <Grid ColumnSpacing="16">
-                            <SymbolIcon Symbol="Setting" Foreground="#98a2b3" />
+                            <SymbolIcon Symbol="Setting" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                             <StackPanel Spacing="2">
-                                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="构建时信息" />
-                                <TextBlock Foreground="#98a2b3" FontSize="12" Text="显示本应用在构建与运行时生成的信息" />
+                                <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="构建时信息" />
+                                <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="显示本应用在构建与运行时生成的信息" />
                             </StackPanel>
                         </Grid>
                     </Expander.Header>
@@ -119,51 +119,51 @@
                                 <ColumnDefinition Width="120" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Foreground="#98a2b3" Text="版本" />
-                            <TextBlock x:Name="BuildVersionLine" Grid.Column="1" Foreground="#e6e9ef" />
+                            <TextBlock Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" Text="版本" />
+                            <TextBlock x:Name="BuildVersionLine" Grid.Column="1" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                         </Grid>
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="120" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Foreground="#98a2b3" Text="运行时" />
-                            <TextBlock x:Name="BuildRuntimeLine" Grid.Column="1" Foreground="#e6e9ef" />
+                            <TextBlock Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" Text="运行时" />
+                            <TextBlock x:Name="BuildRuntimeLine" Grid.Column="1" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                         </Grid>
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="120" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Foreground="#98a2b3" Text="架构" />
-                            <TextBlock x:Name="BuildArchLine" Grid.Column="1" Foreground="#e6e9ef" />
+                            <TextBlock Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" Text="架构" />
+                            <TextBlock x:Name="BuildArchLine" Grid.Column="1" Foreground="{ThemeResource AppPrimaryTextBrush}" />
                         </Grid>
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="120" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Foreground="#98a2b3" Text="应用目录" />
-                            <TextBlock x:Name="BuildDirLine" Grid.Column="1" Foreground="#e6e9ef" TextWrapping="Wrap" />
+                            <TextBlock Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" Text="应用目录" />
+                            <TextBlock x:Name="BuildDirLine" Grid.Column="1" Foreground="{ThemeResource AppPrimaryTextBrush}" TextWrapping="Wrap" />
                         </Grid>
                     </StackPanel>
                 </Expander>
 
-                <Expander Background="#171c24" CornerRadius="12" Padding="20" HorizontalContentAlignment="Stretch">
+                <Expander Background="{ThemeResource AppCardBackgroundBrush}" CornerRadius="12" Padding="20" HorizontalContentAlignment="Stretch">
                     <Expander.Header>
                         <Grid ColumnSpacing="16">
-                            <SymbolIcon Symbol="Library" Foreground="#98a2b3" />
+                            <SymbolIcon Symbol="Library" Foreground="{ThemeResource AppSecondaryTextBrush}" />
                             <StackPanel Spacing="2">
-                                <TextBlock Foreground="#e6e9ef" FontWeight="SemiBold" Text="第三方依赖库" />
-                                <TextBlock Foreground="#98a2b3" FontSize="12" Text="本工具箱的运行离不开这些第三方软件" />
+                                <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" FontWeight="SemiBold" Text="第三方依赖库" />
+                                <TextBlock Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Text="本工具箱的运行离不开这些第三方软件" />
                             </StackPanel>
                         </Grid>
                     </Expander.Header>
                     <StackPanel Spacing="8" Margin="0,12,0,0">
-                        <TextBlock Foreground="#e6e9ef" Text="• Microsoft Windows App SDK 2.7.0" />
-                        <TextBlock Foreground="#e6e9ef" Text="• Microsoft.Data.Sqlite 9.0.21" />
-                        <TextBlock Foreground="#e6e9ef" Text="• Android Platform Tools（adb，自动探测 / 可手动指定路径）" />
-                        <TextBlock Foreground="#e6e9ef" Text="• .NET 9 运行时（自包含随包发布）" />
+                        <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" Text="• Microsoft Windows App SDK 2.7.0" />
+                        <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" Text="• Microsoft.Data.Sqlite 9.0.21" />
+                        <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" Text="• Android Platform Tools（adb，自动探测 / 可手动指定路径）" />
+                        <TextBlock Foreground="{ThemeResource AppPrimaryTextBrush}" Text="• .NET 9 运行时（自包含随包发布）" />
                     </StackPanel>
                 </Expander>
             </StackPanel>

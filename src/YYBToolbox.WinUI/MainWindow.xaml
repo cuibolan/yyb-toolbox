@@ -5,7 +5,7 @@
     xmlns:pages="using:YYBToolbox.WinUI.Pages"
     Title="安卓引擎工具箱 · YYB Toolbox">
 
-    <Grid Background="#0f1218">
+    <Grid x:Name="RootGrid" Background="{ThemeResource AppWindowBackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -14,7 +14,7 @@
         </Grid.RowDefinitions>
 
         <!-- 窗口标题栏：返回 + 图标 + 名称 + 版本（图二样式） -->
-        <Grid x:Name="AppTitleBar" Grid.Row="0" Padding="12,8" ColumnSpacing="10" Background="#0f1218">
+        <Grid x:Name="AppTitleBar" Grid.Row="0" Padding="12,8" ColumnSpacing="10" Background="{ThemeResource AppWindowBackgroundBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -22,12 +22,12 @@
             </Grid.ColumnDefinitions>
             <Button x:Name="BackButton" Grid.Column="0" Click="OnBackClicked" VerticalAlignment="Center"
                     ToolTipService.ToolTip="回到首页" Background="Transparent" BorderThickness="0">
-                <SymbolIcon Symbol="Back" Foreground="#98a2b3" />
+                <SymbolIcon Symbol="Back" Foreground="{ThemeResource AppSecondaryTextBrush}" />
             </Button>
             <Image x:Name="BrandIcon" Grid.Column="1" Width="22" Height="22" VerticalAlignment="Center" />
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                <TextBlock Text="安卓引擎工具箱" FontSize="14" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
-                <TextBlock x:Name="VersionBadge" FontSize="12" Foreground="#98a2b3" VerticalAlignment="Center" />
+                <TextBlock Text="安卓引擎工具箱" FontSize="14" FontWeight="SemiBold" Foreground="{ThemeResource AppPrimaryTextBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="VersionBadge" FontSize="12" Foreground="{ThemeResource AppSecondaryTextBrush}" VerticalAlignment="Center" />
             </StackPanel>
         </Grid>
 
@@ -37,14 +37,14 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="ConnState" Grid.Column="0" Foreground="#98a2b3" FontSize="12" VerticalAlignment="Center" />
+            <TextBlock x:Name="ConnState" Grid.Column="0" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" VerticalAlignment="Center" />
             <Button x:Name="ConnectButton" Grid.Column="1" Click="OnConnectClicked" Content="连接引擎" />
         </Grid>
 
         <NavigationView x:Name="NavView" Grid.Row="2" IsPaneOpen="True" PaneDisplayMode="Left"
                         SelectionChanged="OnNavSelectionChanged" IsSettingsVisible="False"
                         IsBackButtonVisible="Collapsed"
-                        Background="#11151c" OpenPaneLength="232">
+                        Background="{ThemeResource AppPanelBackgroundBrush}" OpenPaneLength="232">
             <NavigationView.MenuItemContainerStyle>
                 <Style TargetType="NavigationViewItem">
                     <Setter Property="MinHeight" Value="34" />
@@ -72,6 +72,6 @@
             <Frame x:Name="ContentFrame" />
         </NavigationView>
 
-        <TextBlock Grid.Row="3" x:Name="StatusBar" Foreground="#98a2b3" FontSize="12" Padding="16,8" />
+        <TextBlock Grid.Row="3" x:Name="StatusBar" Foreground="{ThemeResource AppSecondaryTextBrush}" FontSize="12" Padding="16,8" />
     </Grid>
 </Window>
