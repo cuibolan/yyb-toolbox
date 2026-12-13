@@ -14,9 +14,15 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Text="关于" FontSize="24" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                    <Button x:Name="HomeButton" Click="OnHomeClicked"><SymbolIcon Symbol="Home" /></Button>
-                    <Button x:Name="ShareButton" Click="OnShareClicked"><SymbolIcon Symbol="Share" /></Button>
-                    <Button x:Name="DocButton" Click="OnDocClicked"><SymbolIcon Symbol="Document" /></Button>
+                    <Button x:Name="HomeButton" Click="OnHomeClicked" Foreground="#e6e9ef" Background="#171c24">
+                        <SymbolIcon Symbol="Home" Foreground="#e6e9ef" />
+                    </Button>
+                    <Button x:Name="ShareButton" Click="OnShareClicked" Foreground="#e6e9ef" Background="#171c24">
+                        <SymbolIcon Symbol="Share" Foreground="#e6e9ef" />
+                    </Button>
+                    <Button x:Name="DocButton" Click="OnDocClicked" Foreground="#e6e9ef" Background="#171c24">
+                        <SymbolIcon Symbol="Document" Foreground="#e6e9ef" />
+                    </Button>
                 </StackPanel>
             </Grid>
 
