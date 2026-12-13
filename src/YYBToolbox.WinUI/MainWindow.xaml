@@ -43,6 +43,7 @@
 
         <NavigationView x:Name="NavView" Grid.Row="2" IsPaneOpen="True" PaneDisplayMode="Left"
                         SelectionChanged="OnNavSelectionChanged" IsSettingsVisible="False"
+                        IsBackButtonVisible="Collapsed"
                         Background="#11151c" OpenPaneLength="232">
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="首页" Tag="home" Icon="Home" />
