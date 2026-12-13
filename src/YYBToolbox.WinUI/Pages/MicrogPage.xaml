@@ -4,10 +4,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer>
-        <StackPanel Padding="24" Spacing="16" MaxWidth="860">
+        <StackPanel Padding="24" Spacing="12" MaxWidth="860">
             <StackPanel Spacing="4">
                 <TextBlock Text="MicroG 一键安装与修复" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" />
-                <TextBlock Foreground="#98a2b3" TextWrapping="Wrap"
+                <TextBlock Foreground="#98a2b3" FontSize="12" TextWrapping="Wrap"
                     Text="为 Android 引擎提供 Google 服务替代方案（需签名伪装）。MicroG 只提供谷歌服务框架，本身不提供应用商店，下载应用请另装 Aurora Store 等第三方商店。" />
             </StackPanel>
 

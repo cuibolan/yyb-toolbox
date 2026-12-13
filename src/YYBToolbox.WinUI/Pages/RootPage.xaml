@@ -16,7 +16,7 @@
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
             <TextBlock Text="Root 与 Magisk" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" />
-            <TextBlock Foreground="#98a2b3" VerticalAlignment="Center" Text="引擎已 Root 时可管理模块、执行 root 命令" />
+            <TextBlock Foreground="#98a2b3" FontSize="12" VerticalAlignment="Center" Text="引擎已 Root 时可管理模块、执行 root 命令" />
             <Button HorizontalAlignment="Right" Margin="120,0,0,0" Click="OnRefreshClicked" Content="刷新状态" />
         </StackPanel>
 

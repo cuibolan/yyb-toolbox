@@ -4,11 +4,18 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer>
-        <StackPanel Padding="24" Spacing="16">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-                <TextBlock Text="设备信息" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
-                <Button Click="OnRefreshClicked" Content="刷新信息" />
-            </StackPanel>
+        <StackPanel Padding="24" Spacing="12">
+            <Grid ColumnSpacing="10" VerticalAlignment="Center">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Text="设备信息" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
+                    <TextBlock Text="已连接设备的硬件、系统与运行状态概览" FontSize="12" Foreground="#98a2b3" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button Grid.Column="1" Click="OnRefreshClicked" Content="刷新信息" />
+            </Grid>
 
             <Grid Background="#171c24" CornerRadius="12" Padding="20" ColumnSpacing="24" RowSpacing="12">
                 <Grid.ColumnDefinitions>

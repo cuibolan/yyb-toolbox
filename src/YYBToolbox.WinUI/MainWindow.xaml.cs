@@ -44,6 +44,8 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1280, 820));
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
         AppState.Current.WindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         ApplyWindowIcon();
         LoadBrandIcon();
@@ -86,6 +88,9 @@ public sealed partial class MainWindow : Window
         }
         catch { /* 图标解码失败不影响主流程 */ }
     }
+
+    private void OnBackClicked(object sender, RoutedEventArgs e) =>
+        AppState.Current.RequestNavigate("home");
 
     private void OnNavSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
