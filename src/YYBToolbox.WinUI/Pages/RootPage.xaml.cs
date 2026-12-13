@@ -1,5 +1,5 @@
 using System.IO;
-using System.IO.Compression;
+using ICSharpCode.SharpZipLib.Zip;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Storage.Pickers;
@@ -233,13 +233,16 @@ public sealed partial class RootPage : UserControl
     private static List<BundledApk> ListBundledApks(string zipPath)
     {
         var rows = new List<BundledApk>();
-        using var archive = ZipFile.OpenRead(zipPath);
-        foreach (var entry in archive.Entries)
+        // SharpZipLib 支持 Deflate64 / BZIP2 / LZMA / Zstandard 等压缩方法，
+        // 避免内置 ZipArchive 遇到非 Store/Deflate 条目就报“unsupported compression method”。
+        using var archive = new ZipFile(zipPath);
+        foreach (ZipEntry entry in archive)
         {
-            if (!entry.FullName.EndsWith(".apk", StringComparison.OrdinalIgnoreCase)) continue;
-            if (Path.GetFileName(entry.FullName).Contains("daemon", StringComparison.OrdinalIgnoreCase)) continue;
-            if (entry.Length < 10000) continue;
-            rows.Add(new BundledApk(entry.FullName, Path.GetFileName(entry.FullName), entry.Length));
+            if (!entry.IsFile) continue;
+            if (!entry.Name.EndsWith(".apk", StringComparison.OrdinalIgnoreCase)) continue;
+            if (Path.GetFileName(entry.Name).Contains("daemon", StringComparison.OrdinalIgnoreCase)) continue;
+            if (entry.Size >= 0 && entry.Size < 10000) continue;
+            rows.Add(new BundledApk(entry.Name, Path.GetFileName(entry.Name), entry.Size));
         }
         rows.Sort((a, b) =>
             (a.Name.Contains("manager", StringComparison.OrdinalIgnoreCase) ? 0 : 1)
@@ -252,12 +255,12 @@ public sealed partial class RootPage : UserControl
         var dir = Path.Combine(ConfigService.CacheDir, "module_apk");
         Directory.CreateDirectory(dir);
         var outList = new List<ExtractedApk>();
-        using var archive = ZipFile.OpenRead(zipPath);
+        using var archive = new ZipFile(zipPath);
         foreach (var r in rows)
         {
-            var entry = archive.GetEntry(r.Entry)!;
+            var entry = archive.GetEntry(r.Entry) ?? throw new Exception($"zip 条目不存在：{r.Entry}");
             var dest = Path.Combine(dir, r.Name);
-            using var src = entry.Open();
+            using var src = archive.GetInputStream(entry);
             using var fs = File.Create(dest);
             src.CopyTo(fs);
             outList.Add(new ExtractedApk(dest, r.Name, r.Size));
