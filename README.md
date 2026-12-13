@@ -19,9 +19,9 @@
 - QEMU 安装器（豆包云盘，与 `tools` Release 同一文件，180,204,136 字节）：[qemu-w64-setup-20250826.exe](https://feishu.doubao.com/drive/file/EwaxbSx3YoDC04xFaFkcKhygnWf)
   - 手动放置：下载后改名为 `qemu-w64-setup.exe`，放到 `%LOCALAPPDATA%\YYBToolbox\tools\root\`，工具箱检测到本地已存在即跳过自动下载；`dd.exe` 暂无云盘镜像，仍从 Release 获取。
 
-> **安全检测**：`YYBToolbox_Setup_1.4.0.exe` 已于 2026-11-30 通过 360 软件开放平台安全检测（软件 ID 5096787）。
+> **安全检测（仅限 1.4.0 离线旧包）**：`YYBToolbox_Setup_1.4.0.exe`（1.4.0 离线全量包，旧版本）已于 2026-11-30 通过 360 软件开放平台安全检测（软件 ID 5096787）；该结果仅对该旧离线包有效，**不适用于后续 1.4.1 / 1.4.2 Online 精简包**，新包若被拦截需另行提交复核。
 >
-> <img src="https://aka.doubaocdn.com/s/h2Uh9UC50e" alt="360 安全检测通过" width="420">
+> <img src="https://aka.doubaocdn.com/s/h2Uh9UC50e" alt="360 安全检测通过（1.4.0 离线旧包）" width="420">
 
 ## 技术栈
 
