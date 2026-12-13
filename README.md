@@ -5,15 +5,15 @@
 
 **官网**：<https://yyb-toolbox.pages.dev/>（双端下载入口）
 
-**下载（WinUI 3 重写版 1.4.0）**：
+**下载（WinUI 3 重写版）**：
 
 *离线包（内置 dd / QEMU 工具，约 234 MB）*
 - GitHub Release：[v1.4.0-winui](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui)（`YYBToolbox_Setup_1.4.0.exe`）
 - 国内镜像（豆包云盘，同一文件）：[YYBToolbox_Setup_1.4.0.exe](https://feishu.doubao.com/drive/file/L4OabBWCpou0x4xilaLcO0OJnEe)
 
 *Online 精简版（约 62 MB，工具首次镜像修补时按需联网下载）*
-- GitHub Release：[v1.4.0-winui](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.0-winui)（`YYBToolbox_Setup_1.4.0_Online.exe`）
-- 国内镜像（豆包云盘，同一文件）：[YYBToolbox_Setup_1.4.0_Online.exe](https://feishu.doubao.com/drive/file/Ku2mbLXBso5uaxxJCXMcT7KSnsb)
+- GitHub Release：[v1.4.1-winui](https://github.com/cuibolan/yyb-toolbox/releases/tag/v1.4.1-winui)（`YYBToolbox_Setup_1.4.1_Online.exe`）
+- 国内镜像（豆包云盘，同一文件）：[YYBToolbox_Setup_1.4.1_Online.exe](https://feishu.doubao.com/drive/file/Ku2mbLXBso5uaxxJCXMcT7KSnsb)
 
 *工具备用下载（Online 包自动下载失败 / 过慢时手动兜底，程序不会自动拉取云盘链接）*
 - QEMU 安装器（豆包云盘，与 `tools` Release 同一文件，180,204,136 字节）：[qemu-w64-setup-20250826.exe](https://feishu.doubao.com/drive/file/EwaxbSx3YoDC04xFaFkcKhygnWf)
@@ -39,7 +39,7 @@
 ├─ .gitignore
 ├─ installer/
 │  ├─ YYBToolbox.iss             # Inno Setup 安装包脚本
-│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.4.0.exe
+│  └─ dist/                      # 编译产物：YYBToolbox_Setup_1.4.1.exe
 └─ src/YYBToolbox.WinUI/
    ├─ YYBToolbox.WinUI.csproj   # 工程文件（自包含、unpackaged、x64）
    ├─ app.manifest
@@ -105,7 +105,7 @@ dotnet publish -c Release -r win-x64
 & "D:\Program Files\Inno Setup 7\ISCC.exe" installer\YYBToolbox.iss
 ```
 
-产物：`installer\dist\YYBToolbox_Setup_1.4.0.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
+产物：`installer\dist\YYBToolbox_Setup_1.4.1.exe`（x64，LZMA2 压缩）。安装包可选安装目录、
 创建开始菜单 / 桌面快捷方式、带卸载入口；打包时排除运行期生成的 `config.json`、日志、截图、
 缓存和随包下载的 adb 工具目录；内置 `tools\root\` 下的 dd 与 QEMU 安装器随包分发。
 
