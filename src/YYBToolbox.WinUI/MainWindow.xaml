@@ -47,8 +47,8 @@
                         Background="#11151c" OpenPaneLength="232">
             <NavigationView.MenuItemContainerStyle>
                 <Style TargetType="NavigationViewItem">
-                    <Setter Property="MinHeight" Value="38" />
-                    <Setter Property="Padding" Value="12,0" />
+                    <Setter Property="MinHeight" Value="34" />
+                    <Setter Property="Padding" Value="12,2" />
                 </Style>
             </NavigationView.MenuItemContainerStyle>
             <NavigationView.MenuItems>

@@ -43,7 +43,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        AppWindow.Resize(new Windows.Graphics.SizeInt32(1316, 793));
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(1316, 860));
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
         AppState.Current.WindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
