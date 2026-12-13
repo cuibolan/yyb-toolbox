@@ -55,7 +55,8 @@ def check_version() -> None:
     if not match:
         errors.append("version_info.txt 里找不到 filevers 版本号")
         return
-    version = ".".join(match.groups())
+    filevers = [int(g) for g in match.groups()]
+    version = ".".join(str(g) for g in filevers)
     for key in ("ProductName", "FileVersion", "OriginalFilename"):
         if key not in info:
             errors.append(f"version_info.txt 缺少 {key}")
@@ -63,8 +64,14 @@ def check_version() -> None:
 
     source = ENTRY.read_text(encoding="utf-8", errors="ignore")
     declared = re.search(r'\bAPP_VERSION\s*=\s*"([^"]+)"', source)
-    if declared and declared.group(1) != version:
-        errors.append(f"源码 APP_VERSION={declared.group(1)} 与 version_info.txt={version} 不一致")
+    if declared:
+        declared_parts = [int(x) for x in declared.group(1).split(".") if x.isdigit()]
+        # Windows 文件版本为四段（主.次.修订.构建），源码对外版本通常三段；
+        # 只按前三位主版本号比对，第四段构建号以 version_info.txt 为准。
+        if declared_parts[:3] != filevers[:3]:
+            errors.append(
+                f"源码 APP_VERSION={declared.group(1)} 与 version_info.txt={version} 主版本号不一致"
+            )
 
 
 def check_readme_image() -> None:
