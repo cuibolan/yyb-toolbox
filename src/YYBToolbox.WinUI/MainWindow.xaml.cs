@@ -2,6 +2,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media.Imaging;
 using YYBToolbox.WinUI.Pages;
 using YYBToolbox.WinUI.Services;
 
@@ -33,6 +34,7 @@ public sealed partial class MainWindow : Window
         ["shot"] = typeof(ShotPage),
         ["settings"] = typeof(SettingsPage),
         ["diag"] = typeof(DiagPage),
+        ["about"] = typeof(AboutPage),
         ["microg"] = typeof(MicrogPage),
         ["root"] = typeof(RootPage),
         ["rootpatch"] = typeof(RootPatchPage),
@@ -44,11 +46,15 @@ public sealed partial class MainWindow : Window
         AppWindow.Resize(new Windows.Graphics.SizeInt32(1280, 820));
         AppState.Current.WindowHandle = WinRT.Interop.WindowNative.GetWindowHandle(this);
         ApplyWindowIcon();
+        LoadBrandIcon();
         VersionBadge.Text = $"v{AppState.Version}";
         StatusBar.Text = "就绪";
 
         AppState.Current.StatusChanged += text =>
             DispatcherQueue.TryEnqueue(() => StatusBar.Text = text);
+
+        AppState.Current.NavigateRequested += tag =>
+            DispatcherQueue.TryEnqueue(() => Navigate(tag));
 
         NavView.Loaded += (s, e) => NavView.SelectedItem = NavView.MenuItems.First();
     }
@@ -64,6 +70,21 @@ public sealed partial class MainWindow : Window
         var hwnd = AppState.Current.WindowHandle;
         if (small != IntPtr.Zero) SendMessage(hwnd, WM_SETICON, (IntPtr)ICON_SMALL, small);
         if (big != IntPtr.Zero) SendMessage(hwnd, WM_SETICON, (IntPtr)ICON_BIG, big);
+    }
+
+    // 侧栏头部品牌图标：复用随包 app.ico，经流加载避免本地路径 Uri 不被解码。
+    private async void LoadBrandIcon()
+    {
+        try
+        {
+            var icoPath = Path.Combine(AppContext.BaseDirectory, "app.ico");
+            if (!File.Exists(icoPath)) return;
+            using var fs = File.OpenRead(icoPath);
+            var bmp = new BitmapImage();
+            await bmp.SetSourceAsync(fs.AsRandomAccessStream());
+            BrandIcon.Source = bmp;
+        }
+        catch { /* 图标解码失败不影响主流程 */ }
     }
 
     private void OnNavSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)

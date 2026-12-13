@@ -12,37 +12,51 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Background="#11151c" Padding="16,10">
+        <!-- 内容区工具条：连接状态 + 连接按钮 -->
+        <Grid Grid.Row="0" Padding="16,10" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Grid.Column="0">
-                <TextBlock Text="安卓引擎工具箱" FontSize="18" FontWeight="SemiBold" Foreground="#e6e9ef" VerticalAlignment="Center" />
-                <Border Background="#1d232d" CornerRadius="6" Padding="8,3" VerticalAlignment="Center">
-                    <TextBlock x:Name="VersionBadge" FontSize="12" Foreground="#98a2b3" />
-                </Border>
-            </StackPanel>
-            <TextBlock x:Name="ConnState" Grid.Column="1" Foreground="#98a2b3" FontSize="12" VerticalAlignment="Center" Margin="16,0,0,0" />
-            <Button x:Name="ConnectButton" Grid.Column="2" Click="OnConnectClicked" Content="连接引擎" />
+            <TextBlock x:Name="ConnState" Grid.Column="0" Foreground="#98a2b3" FontSize="12" VerticalAlignment="Center" />
+            <Button x:Name="ConnectButton" Grid.Column="1" Click="OnConnectClicked" Content="连接引擎" />
         </Grid>
 
         <NavigationView x:Name="NavView" Grid.Row="1" IsPaneOpen="True" PaneDisplayMode="Left"
-                        SelectionChanged="OnNavSelectionChanged" IsSettingsVisible="False">
+                        SelectionChanged="OnNavSelectionChanged" IsSettingsVisible="False"
+                        Background="#11151c" OpenPaneLength="232">
+            <NavigationView.PaneHeader>
+                <Grid Padding="16,16" ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Image x:Name="BrandIcon" Width="30" Height="30" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="安卓引擎工具箱" FontSize="15" FontWeight="SemiBold" Foreground="#e6e9ef" />
+                        <TextBlock x:Name="VersionBadge" FontSize="11" Foreground="#98a2b3" />
+                    </StackPanel>
+                </Grid>
+            </NavigationView.PaneHeader>
+
             <NavigationView.MenuItems>
-                <NavigationViewItem Content="首页" Tag="home" />
-                <NavigationViewItem Content="应用管理" Tag="apps" />
-                <NavigationViewItem Content="文件" Tag="files" />
-                <NavigationViewItem Content="终端" Tag="shell" />
-                <NavigationViewItem Content="日志" Tag="logcat" />
-                <NavigationViewItem Content="截图 / 录屏" Tag="shot" />
-                <NavigationViewItem Content="系统设置" Tag="settings" />
-                <NavigationViewItem Content="诊断" Tag="diag" />
-                <NavigationViewItem Content="MicroG" Tag="microg" />
-                <NavigationViewItem Content="Root / Magisk" Tag="root" />
-                <NavigationViewItem Content="镜像 Root 修补" Tag="rootpatch" />
+                <NavigationViewItem Content="首页" Tag="home" Icon="Home" />
+                <NavigationViewItem Content="应用管理" Tag="apps" Icon="AllApps" />
+                <NavigationViewItem Content="文件" Tag="files" Icon="Folder" />
+                <NavigationViewItem Content="终端" Tag="shell" Icon="Keyboard" />
+                <NavigationViewItem Content="日志" Tag="logcat" Icon="Message" />
+                <NavigationViewItem Content="截图 / 录屏" Tag="shot" Icon="Camera" />
+                <NavigationViewItem Content="MicroG" Tag="microg" Icon="Favorite" />
+                <NavigationViewItem Content="Root / Magisk" Tag="root" Icon="Target" />
+                <NavigationViewItem Content="镜像 Root 修补" Tag="rootpatch" Icon="Repair" />
             </NavigationView.MenuItems>
+
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="诊断" Tag="diag" Icon="Help" />
+                <NavigationViewItem Content="关于" Tag="about" Icon="Page" />
+                <NavigationViewItem Content="设置" Tag="settings" Icon="Setting" />
+            </NavigationView.FooterMenuItems>
+
             <Frame x:Name="ContentFrame" />
         </NavigationView>
 

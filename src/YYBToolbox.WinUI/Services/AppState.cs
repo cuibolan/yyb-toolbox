@@ -17,6 +17,7 @@ public class AppState
     public IntPtr WindowHandle { get; set; }
 
     public event Action<string>? StatusChanged;
+    public event Action<string>? NavigateRequested;
 
     private AppState()
     {
@@ -25,6 +26,8 @@ public class AppState
     }
 
     public void SetStatus(string text) => StatusChanged?.Invoke(text);
+
+    public void RequestNavigate(string tag) => NavigateRequested?.Invoke(tag);
 
     public static void Log(object? content)
     {
