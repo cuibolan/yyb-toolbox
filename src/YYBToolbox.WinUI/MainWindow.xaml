@@ -45,6 +45,12 @@
                         SelectionChanged="OnNavSelectionChanged" IsSettingsVisible="False"
                         IsBackButtonVisible="Collapsed"
                         Background="#11151c" OpenPaneLength="232">
+            <NavigationView.MenuItemContainerStyle>
+                <Style TargetType="NavigationViewItem">
+                    <Setter Property="MinHeight" Value="38" />
+                    <Setter Property="Padding" Value="12,0" />
+                </Style>
+            </NavigationView.MenuItemContainerStyle>
             <NavigationView.MenuItems>
                 <NavigationViewItem Content="首页" Tag="home" Icon="Home" />
                 <NavigationViewItem Content="应用管理" Tag="apps" Icon="AllApps" />

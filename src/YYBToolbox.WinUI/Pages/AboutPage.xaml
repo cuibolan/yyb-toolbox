@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer>
-        <StackPanel Padding="24" Spacing="18" MaxWidth="720">
+        <StackPanel Padding="24,24,36,24" Spacing="18" MaxWidth="720">
 
             <!-- 页面头部 -->
             <Grid ColumnSpacing="8">

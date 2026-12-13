@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer>
-        <StackPanel Padding="24" Spacing="14" MaxWidth="720">
+        <StackPanel Padding="24,24,36,24" Spacing="14" MaxWidth="720">
             <TextBlock Text="设置" FontSize="24" FontWeight="SemiBold" Foreground="#e6e9ef" />
 
             <!-- 连接 -->

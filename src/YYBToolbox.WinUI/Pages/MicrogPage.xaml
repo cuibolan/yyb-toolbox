@@ -4,7 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <ScrollViewer>
-        <StackPanel Padding="24" Spacing="12" MaxWidth="860">
+        <StackPanel Padding="24,24,36,24" Spacing="12" MaxWidth="860">
             <StackPanel Spacing="4">
                 <TextBlock Text="MicroG 一键安装与修复" FontSize="20" FontWeight="SemiBold" Foreground="#e6e9ef" />
                 <TextBlock Foreground="#98a2b3" FontSize="12" TextWrapping="Wrap"
